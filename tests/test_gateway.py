@@ -1,5 +1,5 @@
 from unittest.mock import patch
-
+from uuid import uuid4
 import pytest
 from fastapi.testclient import TestClient
 
@@ -22,11 +22,25 @@ SECURITY_PATH = "agentguard.llm.gateway_service.analyze_prompt"
 OUTPUT_SECURITY_PATH = "agentguard.llm.gateway_service.detect_sensitive_data"
 
 
+@pytest.fixture(autouse=True)
+def mock_audit_adapter():
+    with patch("agentguard.llm.gateway_service.GatewayAuditAdapter") as mock_adapter:
+        adapter = mock_adapter.return_value
+
+        adapter.record_success.return_value = uuid4()
+        adapter.record_error.return_value = uuid4()
+
+        yield adapter
+
+
 @pytest.fixture
 def mock_provider():
 
     with patch(PROVIDER_PATH) as provider_class:
         provider = provider_class.return_value
+
+        # Configure the trusted model identifier for audit logging.
+        provider.config.model = "ollama_chat/qwen3:1.7b"
 
         provider.generate.return_value = {
             "model": "ollama_chat/qwen3:1.7b",

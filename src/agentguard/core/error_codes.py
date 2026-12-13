@@ -15,6 +15,7 @@ class GatewayErrorCode(StrEnum):
     INVALID_LLM_RESPONSE = "INVALID_LLM_RESPONSE"
     LLM_PROVIDER_ERROR = "LLM_PROVIDER_ERROR"
     INTERNAL_ERROR = "INTERNAL_ERROR"
+    AUDIT_UNAVAILABLE = "AUDIT_UNAVAILABLE"
 
 
 @dataclass(frozen=True, slots=True)
@@ -58,6 +59,10 @@ ERROR_DEFINITIONS = MappingProxyType(
         GatewayErrorCode.INTERNAL_ERROR: ErrorDefinition(
             500,
             "Gateway request failed",
+        ),
+        GatewayErrorCode.AUDIT_UNAVAILABLE: ErrorDefinition(
+            503,
+            "Audit service is unavailable",
         ),
     }
 )

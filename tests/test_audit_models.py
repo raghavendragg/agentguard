@@ -29,10 +29,7 @@ def test_audit_column_count():
 
 
 def test_audit_primary_key():
-    primary_keys = [
-        column.name
-        for column in AuditEvent.__table__.primary_key.columns
-    ]
+    primary_keys = [column.name for column in AuditEvent.__table__.primary_key.columns]
 
     assert primary_keys == ["event_id"]
 
@@ -48,9 +45,7 @@ def test_required_audit_columns():
     }
 
     actual_columns = {
-        column.name
-        for column in AuditEvent.__table__.columns
-        if not column.nullable
+        column.name for column in AuditEvent.__table__.columns if not column.nullable
     }
 
     assert actual_columns == required_columns
@@ -66,10 +61,7 @@ def test_nullable_usage_columns():
 
 
 def test_audit_indexes():
-    indexes = {
-        index.name
-        for index in AuditEvent.__table__.indexes
-    }
+    indexes = {index.name for index in AuditEvent.__table__.indexes}
 
     assert indexes == {
         "ix_audit_events_request_id",

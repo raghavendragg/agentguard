@@ -26,10 +26,7 @@ db_config = get_database_config()
 AUDIT_SCHEMA = AuditEvent.__table__.schema
 
 if db_config.schema_name != AUDIT_SCHEMA:
-    raise RuntimeError(
-        "Configured database schema does not match "
-        "the audit ORM schema"
-    )
+    raise RuntimeError("Configured database schema does not match the audit ORM schema")
 
 
 def include_name(name, type_, parent_names):
@@ -39,9 +36,7 @@ def include_name(name, type_, parent_names):
         return name == AUDIT_SCHEMA
 
     if type_ == "table":
-        qualified_name = parent_names.get(
-            "schema_qualified_table_name"
-        )
+        qualified_name = parent_names.get("schema_qualified_table_name")
 
         return qualified_name in target_metadata.tables
 

@@ -24,6 +24,7 @@ def test_all_error_codes_defined():
         ("INVALID_LLM_RESPONSE", 502),
         ("LLM_PROVIDER_ERROR", 502),
         ("INTERNAL_ERROR", 500),
+        ("AUDIT_UNAVAILABLE", 503),
     ],
 )
 def test_error_http_status(code, expected_status):
