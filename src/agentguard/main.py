@@ -8,6 +8,10 @@ from agentguard.api.gateway_routes import (
     router as gateway_router,
 )
 
+from agentguard.api.monitoring_routes import (
+    router as monitoring_router,
+)
+
 from fastapi.exceptions import RequestValidationError
 
 from agentguard.api.exception_handlers import (
@@ -19,6 +23,8 @@ app = FastAPI(
     description="AI Agent Security & Governance Platform",
     version="0.1.0",
 )
+
+app.include_router(monitoring_router)
 
 app.add_exception_handler(
     RequestValidationError,
