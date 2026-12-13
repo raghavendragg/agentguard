@@ -1,0 +1,39 @@
+from fastapi import FastAPI
+
+from agentguard.api.routes import router as security_router
+
+from agentguard.api.policy_routes import router as policy_router
+
+from agentguard.api.gateway_routes import (
+    router as gateway_router,
+)
+
+app = FastAPI(
+    title="AgentGuard",
+    description="AI Agent Security & Governance Platform",
+    version="0.1.0",
+)
+
+app.include_router(security_router)
+app.include_router(policy_router)
+app.include_router(gateway_router)
+
+
+@app.get("/")
+def root():
+    return {
+        "application": "AgentGuard",
+        "version": "0.1.0",
+        "message": "AI Security Gateway is running",
+    }
+
+
+@app.get("/health")
+def health_check():
+    return {"status": "healthy", "service": "agentguard-api"}
+
+
+def run():
+    import uvicorn
+
+    uvicorn.run("agentguard.main:app", host="127.0.0.1", port=8000, reload=True)
