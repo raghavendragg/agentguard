@@ -4,7 +4,9 @@ from uuid import uuid4
 from agentguard.llm.llm_provider import LLMProvider
 from agentguard.security.security_pipeline import analyze_prompt
 from agentguard.security.pii_detector import detect_sensitive_data
-
+from agentguard.core.agent_registry import (
+    is_registered_agent,
+)
 
 # Temporary chat access allowlist for Phase 1.
 # Replace with authenticated agent policies later.
@@ -39,7 +41,8 @@ class GatewayService:
         start_time = time.perf_counter()
 
         # 1. Validate agent registration
-        if agent_id not in ALLOWED_CHAT_AGENTS:
+        # if agent_id not in ALLOWED_CHAT_AGENTS:
+        if not is_registered_agent(agent_id):
             raise GatewayError(
                 code="UNAUTHORIZED_AGENT",
                 message="Agent is not permitted to access the gateway",

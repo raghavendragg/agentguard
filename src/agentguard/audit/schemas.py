@@ -1,5 +1,4 @@
-from enum import StrEnum
-from typing import Literal
+
 from uuid import UUID
 
 from pydantic import (
@@ -15,31 +14,15 @@ from agentguard.audit.enums import (
     InputAction,
     OutputAction,
 )
+from agentguard.core.agent_registry import AgentID
+from agentguard.core.error_codes import (
+    GatewayErrorCode,
+    get_error_definition,
+)
 
 
-class AuditErrorCode(StrEnum):
-    """Approved gateway error codes."""
-
-    UNAUTHORIZED_AGENT = "UNAUTHORIZED_AGENT"
-    PROMPT_REJECTED = "PROMPT_REJECTED"
-    SECURITY_ENGINE_ERROR = "SECURITY_ENGINE_ERROR"
-    LLM_TIMEOUT = "LLM_TIMEOUT"
-    LLM_UNAVAILABLE = "LLM_UNAVAILABLE"
-    INVALID_LLM_RESPONSE = "INVALID_LLM_RESPONSE"
-    LLM_PROVIDER_ERROR = "LLM_PROVIDER_ERROR"
-    INTERNAL_ERROR = "INTERNAL_ERROR"
-
-
-ERROR_HTTP_STATUS = {
-    AuditErrorCode.UNAUTHORIZED_AGENT: 403,
-    AuditErrorCode.PROMPT_REJECTED: 403,
-    AuditErrorCode.SECURITY_ENGINE_ERROR: 500,
-    AuditErrorCode.LLM_TIMEOUT: 504,
-    AuditErrorCode.LLM_UNAVAILABLE: 503,
-    AuditErrorCode.INVALID_LLM_RESPONSE: 502,
-    AuditErrorCode.LLM_PROVIDER_ERROR: 502,
-    AuditErrorCode.INTERNAL_ERROR: 500,
-}
+# Backward compatibility with existing audit components.
+AuditErrorCode = GatewayErrorCode
 
 
 class AuditEventCreate(BaseModel):
@@ -54,11 +37,7 @@ class AuditEventCreate(BaseModel):
 
     request_id: UUID
 
-    agent_id: Literal[
-        "customer_support",
-        "financial_analyst",
-        "hr_assistant",
-    ] | None = None
+    agent_id: AgentID | None = None
 
     event_type: AuditEventType = AuditEventType.GATEWAY_CHAT
 
@@ -125,6 +104,10 @@ class AuditEventCreate(BaseModel):
     def validate_event(self) -> "AuditEventCreate":
         """Validate consistency between event attributes."""
 
+        # ==========================================
+        # Successful event validation
+        # ==========================================
+
         if self.status == AuditStatus.SUCCESS:
             if self.http_status != 200:
                 raise ValueError(
@@ -157,20 +140,28 @@ class AuditEventCreate(BaseModel):
                     "Invalid successful output action"
                 )
 
+        # ==========================================
+        # Non-success event validation
+        # ==========================================
+
         else:
             if self.error_code is None:
                 raise ValueError(
                     "Non-success events require an error code"
                 )
 
-            expected_status = ERROR_HTTP_STATUS[
+            expected_status = get_error_definition(
                 self.error_code
-            ]
+            ).http_status
 
             if self.http_status != expected_status:
                 raise ValueError(
                     "HTTP status does not match error code"
                 )
+
+        # ==========================================
+        # Rejected event validation
+        # ==========================================
 
         if self.status == AuditStatus.REJECTED:
             if self.http_status != 403:
@@ -192,7 +183,10 @@ class AuditEventCreate(BaseModel):
                 self.model,
             )
 
-            if any(value is not None for value in usage_fields):
+            if any(
+                value is not None
+                for value in usage_fields
+            ):
                 raise ValueError(
                     "Rejected events cannot have LLM metadata"
                 )
@@ -214,6 +208,10 @@ class AuditEventCreate(BaseModel):
                 raise ValueError(
                     "Unauthorized agent identifiers must not be stored"
                 )
+
+        # ==========================================
+        # Failed event validation
+        # ==========================================
 
         if self.status == AuditStatus.FAILED:
             if not 500 <= self.http_status <= 599:
