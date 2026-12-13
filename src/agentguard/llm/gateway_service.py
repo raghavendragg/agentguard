@@ -1,4 +1,3 @@
-
 import logging
 from typing import NoReturn
 
@@ -11,6 +10,11 @@ from agentguard.core.metadata_validator import (
     validate_input_action,
     validate_latency,
     validate_risk_score,
+)
+from agentguard.core.model_validator import (
+    validate_finish_reason,
+    validate_model_identifier,
+    validate_reported_model,
 )
 from agentguard.llm.exceptions import (
     LLMConnectionError,
@@ -40,14 +44,8 @@ class GatewayService:
         self.provider = provider
 
         self.audit_adapter = (
-            audit_adapter
-            if audit_adapter is not None
-            else GatewayAuditAdapter()
+            audit_adapter if audit_adapter is not None else GatewayAuditAdapter()
         )
-
-    # ==========================================
-    # Public gateway entry point
-    # ==========================================
 
     def chat(
         self,
@@ -55,9 +53,7 @@ class GatewayService:
         prompt: str,
     ) -> dict:
 
-        context = GatewayRequestContext(
-            agent_id=agent_id
-        )
+        context = GatewayRequestContext(agent_id=agent_id)
 
         try:
             result = self._execute(
@@ -66,10 +62,7 @@ class GatewayService:
             )
 
         except GatewayError as exc:
-            self._record_error(
-                context,
-                exc.code,
-            )
+            self._record_error(context, exc.code)
             raise
 
         except LLMTimeoutError:
@@ -105,10 +98,6 @@ class GatewayService:
         self._record_success(context)
 
         return result
-
-    # ==========================================
-    # Gateway execution orchestration
-    # ==========================================
 
     def _execute(
         self,
@@ -146,22 +135,14 @@ class GatewayService:
             finish_reason=llm_result["finish_reason"],
             security={
                 "input_action": context.input_action,
-                "injection_risk_score": (
-                    context.injection_risk_score
-                ),
-                "input_sensitive_entities": (
-                    context.input_sensitive_entities
-                ),
-                "output_sensitive_entities": (
-                    context.output_sensitive_entities
-                ),
+                "injection_risk_score": (context.injection_risk_score),
+                "input_sensitive_entities": (context.input_sensitive_entities),
+                "output_sensitive_entities": (context.output_sensitive_entities),
                 "output_action": context.output_action,
             },
             usage={
                 "prompt_tokens": context.prompt_tokens,
-                "completion_tokens": (
-                    context.completion_tokens
-                ),
+                "completion_tokens": (context.completion_tokens),
                 "total_tokens": context.total_tokens,
             },
             llm_latency_ms=context.llm_latency_ms,
@@ -169,10 +150,6 @@ class GatewayService:
         )
 
         return response.model_dump(mode="json")
-
-    # ==========================================
-    # Input security and metadata validation
-    # ==========================================
 
     def _validate_input(
         self,
@@ -183,23 +160,16 @@ class GatewayService:
         try:
             security_result = analyze_prompt(prompt)
 
-            input_action = validate_input_action(
-                security_result["overall_action"]
-            )
+            input_action = validate_input_action(security_result["overall_action"])
 
             injection_risk_score = validate_risk_score(
-                security_result["injection_analysis"][
-                    "risk_score"
-                ]
+                security_result["injection_analysis"]["risk_score"]
             )
 
             input_sensitive_entities = validate_count(
-                security_result["pii_analysis"][
-                    "total_entities"
-                ]
+                security_result["pii_analysis"]["total_entities"]
             )
 
-            # Validate security decision consistency.
             if injection_risk_score >= 70:
                 expected_action = InputAction.BLOCK
 
@@ -213,9 +183,7 @@ class GatewayService:
                 expected_action = InputAction.ALLOW
 
             if input_action != expected_action:
-                raise ValueError(
-                    "Inconsistent input security decision"
-                )
+                raise ValueError("Inconsistent input security decision")
 
             sanitized_prompt = ""
 
@@ -223,17 +191,13 @@ class GatewayService:
                 InputAction.FLAG,
                 InputAction.BLOCK,
             }:
-                sanitized_prompt = security_result[
-                    "sanitized_prompt"
-                ]
+                sanitized_prompt = security_result["sanitized_prompt"]
 
                 if (
                     not isinstance(sanitized_prompt, str)
                     or not sanitized_prompt.strip()
                 ):
-                    raise ValueError(
-                        "Invalid sanitized prompt"
-                    )
+                    raise ValueError("Invalid sanitized prompt")
 
         except Exception:
             raise GatewayError(
@@ -241,16 +205,11 @@ class GatewayService:
                 request_id=context.request_id,
             ) from None
 
-        # Update context only after validation.
         context.input_action = input_action
 
-        context.injection_risk_score = (
-            injection_risk_score
-        )
+        context.injection_risk_score = injection_risk_score
 
-        context.input_sensitive_entities = (
-            input_sensitive_entities
-        )
+        context.input_sensitive_entities = input_sensitive_entities
 
         if input_action in {
             InputAction.FLAG,
@@ -263,39 +222,47 @@ class GatewayService:
 
         return sanitized_prompt
 
-    # ==========================================
-    # LLM invocation and metadata validation
-    # ==========================================
-
     def _invoke_llm(
         self,
         context: GatewayRequestContext,
         prompt: str,
     ) -> dict:
+        """Invoke LLM and validate trusted response metadata."""
 
-        provider = (
-            self.provider
-            if self.provider is not None
-            else LLMProvider()
-        )
+        provider = self.provider if self.provider is not None else LLMProvider()
 
-        context.model = provider.config.model
+        # NEW: Validate configured model before invocation.
+        try:
+            configured_model = validate_model_identifier(provider.config.model)
+
+        except Exception:
+            raise GatewayError(
+                code=GatewayErrorCode.INTERNAL_ERROR,
+                request_id=context.request_id,
+            ) from None
+
+        context.model = configured_model
 
         # Preserve provider-specific exceptions.
         result = provider.generate(prompt)
 
         try:
             if not isinstance(result, dict):
-                raise ValueError(
-                    "Invalid provider response"
-                )
+                raise ValueError("Invalid provider response")
+
+            # NEW: Verify model identity and normalize aliases.
+            model = validate_reported_model(
+                configured_model=configured_model,
+                reported_model=result["model"],
+            )
+
+            # NEW: Enforce finish-reason allowlist.
+            finish_reason = validate_finish_reason(result["finish_reason"])
 
             usage = result["usage"]
 
             if not isinstance(usage, dict):
-                raise ValueError(
-                    "Invalid token usage"
-                )
+                raise ValueError("Invalid token usage")
 
             prompt_tokens = validate_count(
                 usage.get("prompt_tokens"),
@@ -312,54 +279,20 @@ class GatewayService:
                 allow_none=True,
             )
 
-            llm_latency_ms = validate_latency(
-                result["latency_ms"]
-            )
+            llm_latency_ms = validate_latency(result["latency_ms"])
 
             response = result["response"]
 
-            if (
-                not isinstance(response, str)
-                or not response.strip()
-            ):
-                raise ValueError(
-                    "Invalid response content"
-                )
-
-            model = result["model"]
-
-            if (
-                not isinstance(model, str)
-                or not model.strip()
-                or len(model) > 200
-            ):
-                raise ValueError(
-                    "Invalid model identifier"
-                )
-
-            finish_reason = result["finish_reason"]
-
-            if finish_reason is not None and (
-                not isinstance(finish_reason, str)
-                or not finish_reason.strip()
-                or len(finish_reason) > 100
-            ):
-                raise ValueError(
-                    "Invalid finish reason"
-                )
+            if not isinstance(response, str) or not response.strip():
+                raise ValueError("Invalid response content")
 
         except Exception:
-            raise LLMResponseError(
-                "Invalid LLM response metadata"
-            ) from None
+            raise LLMResponseError("Invalid LLM response metadata") from None
 
-        # Update context only after validation.
+        # Update context only after successful validation.
         context.prompt_tokens = prompt_tokens
-
         context.completion_tokens = completion_tokens
-
         context.total_tokens = total_tokens
-
         context.llm_latency_ms = llm_latency_ms
 
         return {
@@ -374,10 +307,6 @@ class GatewayService:
             "latency_ms": llm_latency_ms,
         }
 
-    # ==========================================
-    # Output security and metadata validation
-    # ==========================================
-
     def _validate_output(
         self,
         context: GatewayRequestContext,
@@ -385,9 +314,7 @@ class GatewayService:
     ) -> str:
 
         try:
-            security_result = detect_sensitive_data(
-                response
-            )
+            security_result = detect_sensitive_data(response)
 
             contains_sensitive_data = validate_boolean(
                 security_result["contains_sensitive_data"]
@@ -397,29 +324,16 @@ class GatewayService:
                 security_result["total_entities"]
             )
 
-            safe_response = security_result[
-                "masked_text"
-            ]
+            safe_response = security_result["masked_text"]
 
-            if (
-                not isinstance(safe_response, str)
-                or not safe_response.strip()
-            ):
-                raise ValueError(
-                    "Invalid sanitized output"
-                )
+            if not isinstance(safe_response, str) or not safe_response.strip():
+                raise ValueError("Invalid sanitized output")
 
-            if contains_sensitive_data != (
-                output_sensitive_entities > 0
-            ):
-                raise ValueError(
-                    "Inconsistent output security metadata"
-                )
+            if contains_sensitive_data != (output_sensitive_entities > 0):
+                raise ValueError("Inconsistent output security metadata")
 
             output_action = (
-                OutputAction.MASK
-                if contains_sensitive_data
-                else OutputAction.ALLOW
+                OutputAction.MASK if contains_sensitive_data else OutputAction.ALLOW
             )
 
         except Exception:
@@ -428,18 +342,11 @@ class GatewayService:
                 request_id=context.request_id,
             ) from None
 
-        # Update context only after validation.
-        context.output_sensitive_entities = (
-            output_sensitive_entities
-        )
+        context.output_sensitive_entities = output_sensitive_entities
 
         context.output_action = output_action
 
         return safe_response
-
-    # ==========================================
-    # Audit success handling
-    # ==========================================
 
     def _record_success(
         self,
@@ -447,16 +354,10 @@ class GatewayService:
     ) -> None:
 
         try:
-            self.audit_adapter.record_success(
-                context
-            )
+            self.audit_adapter.record_success(context)
 
         except Exception:
             self._raise_audit_failure(context)
-
-    # ==========================================
-    # Audit error handling
-    # ==========================================
 
     def _record_error(
         self,
@@ -473,29 +374,18 @@ class GatewayService:
         except Exception:
             self._raise_audit_failure(context)
 
-    # ==========================================
-    # Gateway failure handling
-    # ==========================================
-
     def _fail(
         self,
         context: GatewayRequestContext,
         code: GatewayErrorCode,
     ) -> NoReturn:
 
-        self._record_error(
-            context,
-            code,
-        )
+        self._record_error(context, code)
 
         raise GatewayError(
             code=code,
             request_id=context.request_id,
         ) from None
-
-    # ==========================================
-    # Mandatory audit failure handling
-    # ==========================================
 
     @staticmethod
     def _raise_audit_failure(
