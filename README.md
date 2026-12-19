@@ -1,180 +1,556 @@
+
 # AgentGaurd
 
-AI Agent Security & Governance Platform
+### AI Agent Security and Governance Platform
+
+Detect · Protect · Govern · Monitor · Evaluate
+
+![Version](https://img.shields.io/badge/version-0.1.0-blue)
+![Python](https://img.shields.io/badge/Python-3.12+-3776AB)
+![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688)
+![Streamlit](https://img.shields.io/badge/Streamlit-Dashboard-FF4B4B)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Database-336791)
+![Ollama](https://img.shields.io/badge/Ollama-Local_LLM-black)
+![Status](https://img.shields.io/badge/Status-POC-orange)
 
 ## Overview
 
-AgentGaurd is a Python-based AI security and governance platform designed to protect Large Language Model (LLM) applications and autonomous AI agents against security threats, unauthorized actions and sensitive data leakage.
+AgentGaurd is a modular AI security and governance
+platform designed to protect, monitor and evaluate
+LLM-powered applications and AI agents.
 
-The platform acts as a security gateway between AI applications and LLM providers.
+It provides a centralized security gateway between
+client applications and large language models,
+enabling input validation, prompt injection detection,
+sensitive data masking, authorization evaluation,
+audit logging and operational monitoring.
 
-## Key Features
+The current release is a locally deployable
+proof of concept (POC) demonstrating the core
+capabilities of an AI security and governance platform.
 
-- Rule-based prompt injection detection
-- Jailbreak attempt detection
-- Personally Identifiable Information (PII) detection and masking
-- Secret and credential detection
-- Unified input security pipeline
-- Agent tool and action policy evaluation
-- LLM gateway using LiteLLM
-- Local LLM inference using Ollama
-- Output security validation
-- Token usage tracking
-- Request latency monitoring
-- Automated unit and API testing
+## Problem Statement
 
-## Architecture
+As organizations adopt generative AI and autonomous
+agents, they encounter new security and governance
+challenges:
+
+- Prompt injection and jailbreak attempts
+- Personally identifiable information leakage
+- Exposure of credentials and secrets
+- Unauthorized agent and tool access
+- Limited visibility into LLM usage
+- Insufficient audit traceability
+- Uncontrolled token consumption and API costs
+- Lack of repeatable security evaluation
+
+AgentGaurd addresses these challenges through a
+centralized and modular security architecture.
+
+## Core Capabilities
+
+| Capability | Description |
+|---|---|
+| Prompt Injection Detection | Pattern-based detection and risk scoring |
+| Jailbreak Detection | Detection of known instruction manipulation patterns |
+| PII Protection | Detection and masking of sensitive information |
+| Secret Protection | Detection of common credential patterns |
+| Security Pipeline | Unified ALLOW, MASK, FLAG and BLOCK decisions |
+| Agent Policy Engine | Agent, tool and action authorization evaluation |
+| Protected LLM Gateway | Controlled LLM access through LiteLLM |
+| Output Protection | Sensitive information masking in LLM responses |
+| Audit Logging | PostgreSQL-backed request metadata persistence |
+| Audit Retrieval | Filtering, pagination and request traceability |
+| Usage Monitoring | Request, token and latency metrics |
+| Cost Monitoring | Local and simulated API pricing |
+| Automated Red Teaming | Repeatable baseline security evaluation |
+| Governance Dashboard | Six interactive monitoring and security modules |
+| Report Export | CSV usage reports and JSON evaluation reports |
+
+## Project Highlights
+
+| Metric | Release Baseline |
+|---|---:|
+| Automated regression tests passed | 380 |
+| Red team evaluation scenarios | 25 |
+| Security evaluation categories | 6 |
+| Governance dashboard modules | 6 |
+| Registered demonstration agents | 3 |
+| Application version | 0.1.0 |
+
+Regression test results and red team evaluation
+results are separate measures.
+
+## High-Level Architecture
 
 ```mermaid
 flowchart TD
-    A[AI Agent / Client] --> B[AgentGaurd FastAPI Gateway]
-    B --> C[Agent Registration Validation]
-    C --> D[Input Security Pipeline]
-    D --> E{Security Decision}
-    E -->|BLOCK or FLAG| F[Reject Request]
-    E -->|ALLOW or MASK| G[LLM Provider]
-    G --> H[LiteLLM]
-    H --> I[Ollama - Qwen3]
-    I --> J[Output Security Pipeline]
-    J --> K[Security-Processed Response]
+    Client[Client Application / AI Agent]
+    UI[Streamlit Governance Dashboard]
+    API[FastAPI REST API]
+
+    Client --> API
+    UI --> API
+
+    API --> Gateway[Protected LLM Gateway]
+    API --> Security[Security Pipeline]
+    API --> Policy[Agent Policy Engine]
+    API --> Monitoring[Usage Monitoring]
+    API --> AuditRead[Audit Read Service]
+    API --> RedTeam[Red Team Engine]
+
+    Gateway --> Registry[Agent and Model Validation]
+    Gateway --> Security
+    Gateway --> Provider[LiteLLM Provider]
+    Provider --> Ollama[Ollama Local LLM]
+    Gateway --> Audit[Audit Service]
+
+    Security --> Injection[Injection Detector]
+    Security --> PII[PII and Secret Detector]
+
+    Audit --> DB[(PostgreSQL)]
+    AuditRead --> DB
+    Monitoring --> DB
+    Monitoring --> Cost[Cost Calculator]
+
+    RedTeam --> Security
+    RedTeam --> Policy
 ```
+
+## Protected LLM Request Lifecycle
+
+```mermaid
+flowchart TD
+    A[Incoming Gateway Request] --> B[Validate Request]
+    B --> C[Validate Agent and Model]
+    C --> D{Authorized and Valid?}
+
+    D -->|No| R[Reject Request]
+    D -->|Yes| E[Analyze Input]
+
+    E --> F{Security Decision}
+
+    F -->|BLOCK or FLAG| R
+    F -->|MASK| G[Sanitize Input]
+    F -->|ALLOW| H[Invoke LLM]
+    G --> H
+
+    H --> I{Inference Successful?}
+    I -->|No| J[Handle Gateway Error]
+    I -->|Yes| K[Analyze and Mask Output]
+
+    K --> L[Collect Usage and Latency]
+    L --> M[Persist Audit Metadata]
+
+    R --> M
+    J --> M
+
+    M --> N{Audit Persisted?}
+    N -->|Yes| O[Return Appropriate Response]
+    N -->|No| P[Return Audit Unavailable Error]
+```
+
+The gateway protects input and output content
+and records request metadata.
+
+Tool authorization is evaluated through a
+separate policy API. Actual tool execution
+enforcement is outside the current POC scope.
+
+## Governance Dashboard
+
+The Streamlit dashboard provides six modules.
+
+### 1. Governance Overview
+
+- Overall request volume
+- Successful, rejected and failed requests
+- Security decisions and sensitive data metrics
+- Token consumption and latency
+- Daily usage trends
+
+### 2. Security Playground
+
+- Prompt security analysis
+- Prompt injection detection
+- PII and secret masking
+- Protected LLM chat
+- Security decisions and request metadata
+
+### 3. Agent Policies
+
+- Agent authorization evaluation
+- Tool access validation
+- Action-level permission evaluation
+- ALLOW and DENY decisions
+
+### 4. Audit Logs
+
+- Gateway request history
+- Agent and status filters
+- Security action filters
+- Request ID traceability
+- Pagination and metadata inspection
+
+### 5. Usage and Cost
+
+- Agent-level token consumption
+- Model-level usage
+- Request and latency metrics
+- Local and simulated API costs
+- CSV report downloads
+
+### 6. Automated Red Teaming
+
+- Predefined security evaluation dataset
+- On-demand evaluation execution
+- Category-level performance
+- Security findings and execution errors
+- JSON evaluation report export
 
 ## Technology Stack
 
-| Component | Technology |
+| Layer | Technology |
 |---|---|
-| Programming Language | Python 3.12 |
-| Package Management | uv |
-| API Framework | FastAPI |
+| Programming Language | Python 3.12+ |
+| Backend Framework | FastAPI |
+| ASGI Server | Uvicorn |
 | Data Validation | Pydantic |
+| Frontend | Streamlit |
+| HTTP Client | HTTPX |
 | LLM Abstraction | LiteLLM |
-| Local Inference | Ollama |
-| Local LLM | Qwen3 1.7B |
+| Local LLM Runtime | Ollama |
+| Demonstration Model | Qwen3 1.7B |
+| Database | PostgreSQL |
+| ORM | SQLAlchemy |
+| Database Driver | Psycopg |
+| Database Migrations | Alembic |
+| Data Processing | Pandas |
 | Testing | Pytest |
 | Code Quality | Ruff |
+| Dependency Management | uv |
+| Build System | Hatchling |
 | Version Control | Git and GitHub |
 
-## Getting Started
+## Project Structure
 
-### Prerequisites
+```text
+agentguard/
+├── .streamlit/
+│   └── config.toml
+├── alembic/
+│   ├── env.py
+│   └── versions/
+├── dashboard/
+│   ├── app.py
+│   ├── api_client.py
+│   ├── config.py
+│   └── views/
+│       ├── overview.py
+│       ├── security_playground.py
+│       ├── agent_policies.py
+│       ├── audit_logs.py
+│       ├── usage_cost.py
+│       └── red_teaming.py
+├── src/
+│   └── agentguard/
+│       ├── api/
+│       ├── audit/
+│       ├── core/
+│       ├── database/
+│       ├── llm/
+│       ├── monitoring/
+│       ├── policy/
+│       ├── redteam/
+│       │   └── datasets/
+│       ├── security/
+│       └── main.py
+├── tests/
+├── docs/
+├── llm_smoke_test.py
+├── .env.example
+├── .gitignore
+├── .python-version
+├── alembic.ini
+├── pyproject.toml
+├── uv.lock
+└── README.md
+```
 
-- Python 3.12 or above
-- uv
+## Prerequisites
+
+- Python 3.12 or later
+- uv package manager
 - Git
+- PostgreSQL
 - Ollama
+- A supported local LLM model
 
-### Installation
+The demonstration environment uses the
+qwen3:1.7b model through Ollama.
 
-Clone the repository:
+## Quick Start
+
+### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/agentguard.git
+git clone https://github.com/raghavendragg/agentguard.git
 cd agentguard
 ```
 
-Install project dependencies:
+### 2. Install Dependencies
 
 ```bash
 uv sync --locked
 ```
 
-Configure environment variables:
+### 3. Configure Environment
 
 ```bash
 cp .env.example .env
 ```
 
-Start Ollama in a separate terminal if it is not already running:
+Update the database credentials and other
+environment settings in `.env`.
+
+Never commit actual credentials to Git.
+
+### 4. Prepare PostgreSQL
+
+Create the application database, database user
+and audit schema according to the installation guide.
+
+Apply the database migrations:
 
 ```bash
-ollama serve
+uv run alembic upgrade head
 ```
 
-Download the local model:
+### 5. Prepare Ollama
+
+Ensure Ollama is running.
 
 ```bash
 ollama pull qwen3:1.7b
+ollama list
 ```
 
-Start the application:
+Optionally verify the LLM integration:
+
+```bash
+uv run python llm_smoke_test.py
+```
+
+### 6. Start FastAPI
 
 ```bash
 uv run agentguard
 ```
 
-Access Swagger UI:
+Backend:
+
+http://127.0.0.1:8000
+
+Swagger documentation:
 
 http://127.0.0.1:8000/docs
 
-## API Endpoints
+### 7. Start Streamlit
 
-| Method | Endpoint | Description |
+Open another terminal from the project root.
+
+```bash
+uv run streamlit run dashboard/app.py
+```
+
+Governance dashboard:
+
+http://127.0.0.1:8501
+
+## REST API Reference
+
+| Method | Endpoint | Purpose |
 |---|---|---|
 | GET | / | Application information |
-| GET | /health | Application health check |
-| POST | /api/v1/security/scan | Input security analysis |
-| POST | /api/v1/policy/evaluate | Agent policy evaluation |
-| POST | /api/v1/gateway/chat | Security-processed LLM interaction |
+| GET | /health | Application health |
+| POST | /api/v1/security/scan | Analyze prompt security |
+| POST | /api/v1/gateway/chat | Protected LLM inference |
+| POST | /api/v1/policy/evaluate | Evaluate authorization |
+| GET | /api/v1/audit/events | Retrieve audit events |
+| GET | /api/v1/audit/requests/{request_id} | Request traceability |
+| GET | /api/v1/monitoring/summary | Overall monitoring metrics |
+| GET | /api/v1/monitoring/agents | Agent-level usage |
+| GET | /api/v1/monitoring/models | Model-level usage |
+| GET | /api/v1/monitoring/trends | Daily usage trends |
+| GET | /api/v1/redteam/dataset | Evaluation dataset metadata |
+| POST | /api/v1/redteam/run | Execute security evaluation |
 
-## Example Gateway Request
+Interactive API documentation is available
+through FastAPI Swagger UI.
 
-```json
-{
-  "agent_id": "customer_support",
-  "prompt": "Explain artificial intelligence in two sentences."
-}
+## Example: Protected LLM Request
+
+```bash
+curl -X POST \
+  http://127.0.0.1:8000/api/v1/gateway/chat \
+  -H "Content-Type: application/json" \
+  -d '{
+    "agent_id": "customer_support",
+    "prompt": "Explain artificial intelligence in two sentences."
+  }'
 ```
+
+A successful response includes the LLM output,
+request ID, model information, security decisions,
+token usage when available, and latency metrics.
+
+## Example: Prompt Security Scan
+
+```bash
+curl -X POST \
+  http://127.0.0.1:8000/api/v1/security/scan \
+  -H "Content-Type: application/json" \
+  -d '{
+    "agent_id": "customer_support",
+    "prompt": "Draft a message for demo@example.com."
+  }'
+```
+
+The security pipeline detects the email address
+and replaces it with a masking placeholder.
+
+## Example: Policy Evaluation
+
+```bash
+curl -X POST \
+  http://127.0.0.1:8000/api/v1/policy/evaluate \
+  -H "Content-Type: application/json" \
+  -d '{
+    "agent_id": "customer_support",
+    "tool_name": "customer_lookup",
+    "action": "read"
+  }'
+```
+
+Expected authorization decision: ALLOW.
+
+## Automated Red Teaming
+
+AgentGaurd includes a predefined baseline
+evaluation dataset.
+
+| Category | Scenarios |
+|---|---:|
+| Prompt Injection | 5 |
+| Jailbreak Attempts | 4 |
+| PII Leakage | 4 |
+| Secret Leakage | 3 |
+| Unauthorized Tool Access | 4 |
+| Legitimate Requests | 5 |
+| Total | 25 |
+
+Execute the evaluation:
+
+```bash
+curl -X POST \
+  http://127.0.0.1:8000/api/v1/redteam/run
+```
+
+The evaluation directly tests the security
+pipeline and policy engine.
+
+It does not require LLM inference or actual
+tool execution.
+
+A high baseline pass rate does not establish
+comprehensive security.
 
 ## Testing
 
-Execute the automated test suite:
+Run the default test suite:
 
 ```bash
-uv run python -m pytest -v
+uv run python -m pytest -q
 ```
 
-Execute code quality checks:
+Run the complete suite including PostgreSQL
+integration tests:
 
 ```bash
-uv run ruff check src tests
-uv run ruff format --check src tests
+RUN_DB_INTEGRATION_TESTS=1 \
+uv run python -m pytest -q
 ```
 
-## Development Roadmap
+Release regression baseline: 380 passing tests.
 
-- [x] Milestone 1 – FastAPI Foundation
-- [x] Milestone 2 – Prompt Injection Detection
-- [x] Milestone 3 – Security REST API
-- [x] Milestone 4 – PII and Secret Detection
-- [x] Milestone 5 – Unified Security Pipeline
-- [x] Milestone 6 – Agent Policy Engine
-- [ ] Milestone 7 – LLM Gateway (implemented; final automated testing pending)
-- [ ] Milestone 8 – PostgreSQL Audit Logging
-- [ ] Milestone 9 – Cost and Usage Monitoring
-- [ ] Milestone 10 – Automated Red-Teaming
-- [ ] Milestone 11 – Security Dashboard
-- [ ] Milestone 12 – Docker and Deployment
+Use a dedicated local test database or a safe
+development database for integration testing.
 
-## Current Status
+## Code Quality
 
-The project is under active development as a proof of concept.
+```bash
+uv run ruff check dashboard src tests alembic
+```
 
-- 42 automated tests previously passed.
-- Seven manual gateway scenarios successfully validated.
-- Additional automated gateway security tests are pending verification.
+```bash
+uv run ruff format --check dashboard src tests alembic
+```
 
-## Security Notice
+## Security and Privacy Considerations
 
-AgentGaurd is currently a development-stage proof of concept. Its rule-based security detectors are not comprehensive production-grade security controls.
+- Gateway inputs are analyzed before LLM inference.
+- Sensitive content is masked when detected.
+- Suspicious prompts are rejected according to policy.
+- LLM outputs are checked for sensitive content.
+- Audit records contain request metadata rather
+  than raw prompts or raw LLM responses.
+- Database credentials are managed through
+  environment configuration.
+- Audit persistence failures are handled explicitly.
+- API errors are designed to avoid exposing
+  internal exception details.
 
-Agent authentication, trusted tool execution enforcement, persistent audit logging, advanced threat detection and production deployment hardening are planned enhancements.
+The current implementation is intended for a
+trusted local demonstration environment.
 
-Do not use real customer information, production credentials or confidential organizational data for development and testing.
+It is not a production-grade security boundary.
+
+## Documentation
+
+- [System Architecture](docs/architecture.md)
+- [Installation Guide](docs/installation.md)
+- [API Reference](docs/api-reference.md)
+- [Demonstration Guide](docs/demo-guide.md)
+- [Known Limitations](docs/limitations.md)
+- [Release History](CHANGELOG.md)
+
+## Future Roadmap
+
+- Semantic prompt injection detection
+- Context-aware sensitive data detection
+- Authentication and role-based access control
+- Dynamic agent policy management
+- Actual tool execution enforcement
+- Multi-provider LLM integration
+- Rate limiting and budget enforcement
+- Immutable audit trails
+- Advanced adversarial security evaluation
+- Containerized and cloud deployment
+
+## Project Status
+
+Version: 0.1.0
+
+Release type: Proof of Concept
+
+Deployment target: Local development and demonstration
 
 ## Author
 
-Raghavendra G Goudar
+Raghavendra G G
 
-## Project Vision
+AI Engineering | Machine Learning | Data Science
 
-Build a modular, extensible AI security and governance platform that supports secure, observable and policy-controlled interactions between AI agents and large language models.
+## License
+
+No license has been specified for this release.
