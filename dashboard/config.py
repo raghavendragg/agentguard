@@ -8,7 +8,7 @@ load_dotenv()
 
 APP_NAME = "AgentGaurd"
 
-APP_VERSION = "0.1.0-dev"
+APP_VERSION = "0.1.0"
 
 APP_DESCRIPTION = "AI Agent Security & Governance Platform"
 
