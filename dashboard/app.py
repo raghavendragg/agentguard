@@ -8,7 +8,7 @@ from config import (
     APP_NAME,
     APP_VERSION,
 )
-from views import overview
+from views import overview, security_playground
 
 
 st.set_page_config(
@@ -123,6 +123,9 @@ def main():
 
     if selected_page == "Overview":
         overview.render()
+
+    elif selected_page == "Security Playground":
+        security_playground.render()
 
     else:
         render_placeholder(selected_page)
