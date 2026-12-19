@@ -8,7 +8,11 @@ from config import (
     APP_NAME,
     APP_VERSION,
 )
-from views import overview, security_playground
+from views import (
+    agent_policies,
+    overview,
+    security_playground,
+)
 
 
 st.set_page_config(
@@ -126,6 +130,9 @@ def main():
 
     elif selected_page == "Security Playground":
         security_playground.render()
+
+    elif selected_page == "Agent Policies":
+        agent_policies.render()
 
     else:
         render_placeholder(selected_page)
