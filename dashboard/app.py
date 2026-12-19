@@ -1,6 +1,5 @@
 import httpx
 import streamlit as st
-
 from config import (
     API_BASE_URL,
     API_TIMEOUT,
@@ -10,10 +9,10 @@ from config import (
 )
 from views import (
     agent_policies,
+    audit_logs,
     overview,
     security_playground,
 )
-
 
 st.set_page_config(
     page_title=APP_NAME,
@@ -34,11 +33,6 @@ PAGES = [
 
 
 PAGE_DESCRIPTIONS = {
-    "Security Playground": (
-        "Scan prompts and interact with the protected LLM gateway."
-    ),
-    "Agent Policies": ("Evaluate agent-level tool and action permissions."),
-    "Audit Logs": ("Search and filter gateway audit records."),
     "Usage & Cost": ("Monitor token consumption, latency and estimated API costs."),
     "Red Teaming": (
         "Execute automated security evaluations and review security findings."
@@ -48,8 +42,6 @@ PAGE_DESCRIPTIONS = {
 
 @st.cache_data(ttl=10, show_spinner=False)
 def check_backend_health() -> bool:
-    """Check FastAPI endpoint availability."""
-
     try:
         response = httpx.get(
             f"{API_BASE_URL}/health",
@@ -63,12 +55,9 @@ def check_backend_health() -> bool:
 
 
 def render_sidebar():
-
     with st.sidebar:
         st.title(f"🛡️ {APP_NAME}")
-
         st.caption(APP_DESCRIPTION)
-
         st.caption(f"Version: {APP_VERSION}")
 
         st.divider()
@@ -89,7 +78,6 @@ def render_sidebar():
 
         if backend_online:
             st.success("FastAPI Connected")
-
         else:
             st.error("FastAPI Unavailable")
 
@@ -100,20 +88,17 @@ def render_sidebar():
             use_container_width=True,
         ):
             check_backend_health.clear()
-
             st.rerun()
 
         st.divider()
 
         st.caption("Local POC Environment")
-
         st.caption("AI Security • Governance • Observability")
 
     return selected_page
 
 
 def render_placeholder(page: str):
-
     st.title(page)
 
     st.caption(PAGE_DESCRIPTIONS.get(page, ""))
@@ -122,7 +107,6 @@ def render_placeholder(page: str):
 
 
 def main():
-
     selected_page = render_sidebar()
 
     if selected_page == "Overview":
@@ -133,6 +117,9 @@ def main():
 
     elif selected_page == "Agent Policies":
         agent_policies.render()
+
+    elif selected_page == "Audit Logs":
+        audit_logs.render()
 
     else:
         render_placeholder(selected_page)

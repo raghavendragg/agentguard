@@ -151,3 +151,49 @@ class APIClient:
     def run_redteam_evaluation(self):
 
         return self.post("/api/v1/redteam/run")
+
+    def get_audit_events(
+        self,
+        agent_id: str | None = None,
+        status: str | None = None,
+        input_action: str | None = None,
+        output_action: str | None = None,
+        limit: int = 20,
+        offset: int = 0,
+    ):
+
+        params = {
+            "limit": limit,
+            "offset": offset,
+        }
+
+        optional_filters = {
+            "agent_id": agent_id,
+            "status": status,
+            "input_action": input_action,
+            "output_action": output_action,
+        }
+
+        params.update(
+            {key: value for key, value in optional_filters.items() if value is not None}
+        )
+
+        return self.get(
+            "/api/v1/audit/events",
+            params=params,
+        )
+
+    def get_request_audit_events(
+        self,
+        request_id: str,
+        limit: int = 20,
+        offset: int = 0,
+    ):
+
+        return self.get(
+            f"/api/v1/audit/requests/{request_id}",
+            params={
+                "limit": limit,
+                "offset": offset,
+            },
+        )

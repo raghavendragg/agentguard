@@ -22,6 +22,8 @@ from agentguard.api.redteam_routes import (
     router as redteam_router,
 )
 
+from agentguard.api.audit_routes import router as audit_router
+
 app = FastAPI(
     title="AgentGuard",
     description="AI Agent Security & Governance Platform",
@@ -40,6 +42,7 @@ app.include_router(redteam_router)
 app.include_router(security_router)
 app.include_router(policy_router)
 app.include_router(gateway_router)
+app.include_router(audit_router)
 
 
 @app.get("/")
