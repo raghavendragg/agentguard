@@ -8,10 +8,16 @@ authors = [
 ]
 requires-python = ">=3.12"
 dependencies = [
+    "alembic>=1.20.1",
     "fastapi>=0.168.0",
+    "httpx>=0.29.0",
     "litellm>=1.113.4",
+    "pandas>=3.1.2",
+    "psycopg[binary]>=3.2,<4.0",
     "pydantic>=2.14.4",
     "python-dotenv>=1.2.4",
+    "sqlalchemy>=2.0,<3.0",
+    "streamlit>=1.68.0",
     "uvicorn[standard]>=0.56.0",
 ]
 
@@ -31,3 +37,8 @@ dev = [
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/agentguard"]
+
+[tool.pytest.ini_options]
+markers = [
+    "integration: tests requiring a running PostgreSQL database",
+]
