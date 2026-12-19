@@ -11,6 +11,7 @@ from views import (
     agent_policies,
     audit_logs,
     overview,
+    red_teaming,
     security_playground,
     usage_cost,
 )
@@ -124,6 +125,9 @@ def main():
 
     elif selected_page == "Usage & Cost":
         usage_cost.render()
+
+    elif selected_page == "Red Teaming":
+        red_teaming.render()
     else:
         render_placeholder(selected_page)
 
