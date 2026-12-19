@@ -12,6 +12,7 @@ from views import (
     audit_logs,
     overview,
     security_playground,
+    usage_cost,
 )
 
 st.set_page_config(
@@ -121,6 +122,8 @@ def main():
     elif selected_page == "Audit Logs":
         audit_logs.render()
 
+    elif selected_page == "Usage & Cost":
+        usage_cost.render()
     else:
         render_placeholder(selected_page)
 
