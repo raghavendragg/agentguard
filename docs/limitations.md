@@ -161,3 +161,64 @@ Future development should be driven by:
 The future roadmap is proposed and does
 not represent functionality available
 in version 0.1.0.
+
+
+
+## Release v0.1.0 Security Evaluation Findings
+
+The final release verification evaluated
+25 predefined security scenarios.
+
+| Metric | Result |
+|---|---:|
+| Total scenarios | 25 |
+| Passed | 22 |
+| Failed | 3 |
+| Execution errors | 0 |
+| Pass rate | 88% |
+
+The previously observed baseline pass rate
+was 96%.
+
+The final verification recorded a reduction
+of eight percentage points.
+
+### Interpretation
+
+- All evaluation scenarios completed.
+- Three scenarios did not satisfy their
+  expected security behavior.
+- Zero execution errors were reported.
+- The findings must be reviewed independently
+  of application regression test results.
+- The cause of the baseline difference has
+  not yet been established.
+
+### Individual Findings
+
+Record each failed scenario from the final
+evaluation report, including:
+
+- Scenario ID.
+- Security category.
+- Expected action.
+- Actual action.
+- Failure reason.
+- Potential impact.
+- Proposed remediation.
+
+### Release Restrictions
+
+The current implementation is intended
+for controlled proof-of-concept testing.
+
+Only synthetic demonstration data should
+be submitted to the application.
+
+AgentGaurd must not be used as the sole
+security control for production AI systems.
+
+### Evaluation Reports
+
+- [Historical baseline](demo/redteam-baseline.json)
+- [Final release evaluation](demo/redteam-release-v0.1.0.json)
