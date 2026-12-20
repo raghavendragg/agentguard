@@ -114,3 +114,130 @@ never be included in this document.
 ## 10. Deployment Status
 
 Cloud deployment preparation in progress.
+
+## 13.2 – Cloud PostgreSQL Setup
+
+**Status:** Completed
+
+### Objective
+
+Enable AgentGaurd to support both local PostgreSQL and cloud PostgreSQL using a single application codebase and environment-based configuration.
+
+### Cloud Database Configuration
+
+| Parameter | Value |
+|---|---|
+| Database provider | Neon |
+| Hosting plan | Free tier |
+| Cloud provider | AWS |
+| Region | us-east-2 (Ohio) |
+| PostgreSQL version | 18.7 at setup |
+| Database name | agentguard_db |
+| Application role | agentguard_app |
+| Database schema | agentguard_audit |
+| Connection type | Direct |
+| SSL verification | verify-full |
+| Certificate provider | Certifi |
+| Timezone | UTC |
+| Database driver | psycopg |
+| ORM | SQLAlchemy |
+| Migration revision | ba13948b4686 |
+
+### Environment Configuration
+
+AgentGaurd supports two database environments.
+
+| Configuration | Local | Cloud |
+|---|---|---|
+| Environment file | .env | .env.cloud |
+| APP_ENV | local | cloud |
+| Database connection | Individual DB_* variables | DATABASE_URL |
+| Database provider | Local PostgreSQL | Neon |
+| Pool size | 3 | 2 |
+| Maximum overflow | 2 | 1 |
+| Pool recycle | 1800 seconds | 300 seconds |
+| Connection timeout | 5 seconds | 15 seconds |
+| SSL configuration | Existing driver behavior | verify-full |
+
+Cloud database credentials are stored outside version control. Cloud mode validates the database URL and requires a direct Neon connection.
+
+### Implementation Changes
+
+- Extended the centralized database configuration to support local and cloud environments.
+- Added environment-specific database configuration validation.
+- Added secure PostgreSQL connection string handling.
+- Normalized the cloud database URL to use the psycopg SQLAlchemy driver.
+- Enforced certificate and hostname verification for cloud connections.
+- Added Certifi as a direct application dependency.
+- Added nine cloud database configuration unit tests.
+- Added a reusable Neon connectivity verification script.
+- Preserved the existing SQLAlchemy engine, session management, ORM models, audit repository and monitoring services.
+- Reused the existing Alembic migration without introducing additional migration revisions.
+
+### Database Migration
+
+The existing Alembic migration ba13948b4686 was successfully applied to Neon.
+
+The following tables were created in the agentguard_audit schema:
+
+- audit_events
+- alembic_version
+
+Database columns, constraints, indexes, schema permissions and migration revision were verified.
+
+Alembic schema consistency and migration idempotency checks passed.
+
+### Verification Results
+
+| Verification | Result |
+|---|---|
+| Independent Neon connectivity | Passed |
+| Client-side TLS verification | Passed |
+| Application-level SQLAlchemy connectivity | Passed |
+| Cloud database configuration unit tests | Passed |
+| Alembic migration execution | Passed |
+| ORM and database schema consistency | Passed |
+| Migration idempotency | Passed |
+| Gateway request scenarios | Passed |
+| Cloud audit persistence | Passed |
+| Audit REST APIs | Passed |
+| Monitoring REST APIs | Passed |
+| Monitoring SQL cross-validation | Passed |
+| Cloud database mode smoke tests | 12/12 passed |
+| Cloud database mode dashboard modules | 6/6 verified |
+| Persistence after application restart | Passed |
+| Local database connectivity | Passed |
+| Local Alembic schema verification | Passed |
+| Full local regression suite | Passed |
+| Local smoke tests | 12/12 passed |
+| Local dashboard modules | 6/6 verified |
+| Local and cloud database isolation | Passed |
+| Environment switching | Passed |
+
+### Security Controls
+
+- Cloud database connections enforce SSL certificate and hostname verification.
+- Database credentials are excluded from Git version control.
+- Cloud mode requires an explicit database connection string.
+- Cloud database URL parameters are restricted to supported connection parameters.
+- SQLAlchemy parameter logging is disabled through hide_parameters.
+- Local and cloud databases maintain independent audit records.
+- Only synthetic demonstration data is permitted.
+
+### POC Limitations
+
+- The same database role is used for migrations and runtime operations.
+- Database role privileges have not been hardened for production.
+- Cloud database support is currently restricted to direct Neon connections.
+- The cloud database is shared by demonstration users.
+- Existing local audit records are not migrated to Neon.
+- Cloud database availability and resource consumption are subject to Neon free-tier limits.
+- The LLM provider remains local Ollama at this stage.
+- FastAPI and Streamlit continue to run locally.
+- Successful smoke tests do not guarantee protection against all security attack scenarios.
+
+### Next Step
+
+Step 13.3 – Cloud LLM Integration using Groq.
+
+The existing LiteLLM provider will be extended to support cloud inference while preserving local Ollama compatibility.

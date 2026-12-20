@@ -1,4 +1,5 @@
 from unittest.mock import MagicMock, patch
+import certifi
 
 import pytest
 from pydantic import ValidationError
@@ -17,9 +18,11 @@ from agentguard.database.connection import (
 
 
 @pytest.fixture(autouse=True)
-def clear_database_caches():
+def clear_database_caches(monkeypatch):
     """Isolate cached configuration between tests."""
 
+    monkeypatch.setenv("APP_ENV", "local")
+    monkeypatch.delenv("DATABASE_URL", raising=False)
     get_database_config.cache_clear()
     get_engine.cache_clear()
     get_session_factory.cache_clear()
@@ -260,3 +263,113 @@ def test_database_connection_failure():
         )
 
         assert check_database_connection() is False
+
+
+# ==========================================
+# Cloud database configuration tests
+# ==========================================
+
+
+CLOUD_TEST_URL = (
+    "postgresql://agentguard_app:fake_test_password"
+    "@ep-test.us-east-2.aws.neon.tech/agentguard_db"
+    "?sslmode=require&channel_binding=require"
+)
+
+
+def test_cloud_database_configuration():
+    config = DatabaseConfig(
+        app_env="cloud",
+        cloud_database_url=CLOUD_TEST_URL,
+    )
+
+    url = config.database_url
+
+    assert url.drivername == "postgresql+psycopg"
+    assert url.database == "agentguard_db"
+    assert url.username == "agentguard_app"
+    assert url.host == "ep-test.us-east-2.aws.neon.tech"
+
+    assert url.query["sslmode"] == "verify-full"
+    assert url.query["sslrootcert"] == certifi.where()
+    assert url.query["channel_binding"] == "require"
+    assert url.query["gssencmode"] == "disable"
+
+    assert config.database == url.database
+    assert config.username == url.username
+    assert config.host == url.host
+
+
+def test_cloud_database_missing_url():
+    with pytest.raises(ValidationError):
+        DatabaseConfig(app_env="cloud")
+
+
+def test_cloud_database_invalid_driver():
+    with pytest.raises(ValidationError):
+        DatabaseConfig(
+            app_env="cloud",
+            cloud_database_url=("mysql://user:password@localhost/test_db"),
+        )
+
+
+def test_cloud_database_pooled_connection_rejected():
+    with pytest.raises(ValidationError):
+        DatabaseConfig(
+            app_env="cloud",
+            cloud_database_url=CLOUD_TEST_URL.replace(
+                "ep-test",
+                "ep-test-pooler",
+            ),
+        )
+
+
+def test_cloud_database_credentials_masked():
+    config = DatabaseConfig(
+        app_env="cloud",
+        cloud_database_url=CLOUD_TEST_URL,
+    )
+
+    assert "fake_test_password" not in str(config)
+    assert "fake_test_password" not in str(config.database_url)
+
+
+def test_cloud_database_environment_loading(monkeypatch):
+    monkeypatch.setenv("APP_ENV", "cloud")
+    monkeypatch.setenv("DATABASE_URL", CLOUD_TEST_URL)
+    monkeypatch.delenv("DB_PASSWORD", raising=False)
+
+    config = get_database_config()
+
+    assert config.app_env == "cloud"
+    assert config.password is None
+    assert config.database_url.query["sslmode"] == "verify-full"
+
+
+def test_cloud_database_non_neon_host_rejected():
+    with pytest.raises(ValidationError):
+        DatabaseConfig(
+            app_env="cloud",
+            cloud_database_url=("postgresql://user:password@localhost/test_db"),
+        )
+
+
+def test_cloud_database_unexpected_parameters_rejected():
+    with pytest.raises(ValidationError):
+        DatabaseConfig(
+            app_env="cloud",
+            cloud_database_url=(CLOUD_TEST_URL + "&host=localhost"),
+        )
+
+
+def test_local_mode_ignores_cloud_url(monkeypatch):
+    monkeypatch.setenv("APP_ENV", "local")
+    monkeypatch.setenv("DATABASE_URL", CLOUD_TEST_URL)
+    monkeypatch.setenv("DB_PASSWORD", "test_password")
+    monkeypatch.setenv("DB_HOST", "localhost")
+
+    config = get_database_config()
+
+    assert config.app_env == "local"
+    assert config.cloud_database_url is None
+    assert config.database_url.host == "localhost"
