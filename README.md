@@ -515,14 +515,34 @@ trusted local demonstration environment.
 
 It is not a production-grade security boundary.
 
+### Security Evaluation
+
+| Metric | Result |
+|---|---:|
+| Evaluation scenarios | 25 |
+| Security categories | 6 |
+| Passed scenarios | 22 |
+| Failed scenarios | 3 |
+| Execution errors | 0 |
+| Pass rate | 88% |
+
+The evaluation uses a fixed security dataset.
+These results do not represent comprehensive
+security coverage.
+
+See the final release evaluation report and
+known limitations for additional details.
+
 ## Documentation
 
 - [System Architecture](docs/architecture.md)
 - [Installation Guide](docs/installation.md)
-- [API Reference](docs/api-reference.md)
+- [REST API Reference](docs/api-reference.md)
+- [POC Limitations](docs/limitations.md)
 - [Demonstration Guide](docs/demo-guide.md)
-- [Known Limitations](docs/limitations.md)
-- [Release History](CHANGELOG.md)
+- [Historical Red Team Baseline](docs/demo/redteam-baseline.json)
+- [Final Release Evaluation](docs/demo/redteam-release-v0.1.0.json)
+- [Changelog](CHANGELOG.md)
 
 ## Future Roadmap
 
@@ -539,11 +559,18 @@ It is not a production-grade security boundary.
 
 ## Project Status
 
-Version: 0.1.0
+Version: v0.1.0
 
-Release type: Proof of Concept
+Release type: Initial Proof of Concept
 
-Deployment target: Local development and demonstration
+Deployment: Local
+
+The current release provides an integrated
+AI Agent Security and Governance platform
+for demonstration and controlled testing.
+
+Next milestone: Cloud deployment and
+restricted stakeholder testing.
 
 ## Author
 

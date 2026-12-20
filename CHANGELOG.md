@@ -1,25 +1,24 @@
 
 # Changelog
 
-All notable changes to AgentGaurd will be documented
+All notable changes to AgentGaurd are documented
 in this file.
 
 This project follows Semantic Versioning.
 
 ## [0.1.0] - Initial POC Release
 
-The initial release of AgentGaurd introduces a
-locally deployable AI Agent Security and Governance
-platform.
+AgentGaurd v0.1.0 introduces a locally deployable
+AI Agent Security and Governance platform.
 
 ### Added
 
 #### Application Foundation
 
-- Python-based modular application architecture.
+- Modular Python application architecture.
 - FastAPI REST API framework.
 - Pydantic request and response validation.
-- uv-based dependency and environment management.
+- uv-based dependency management.
 - Application health endpoint.
 - Interactive OpenAPI documentation.
 
@@ -31,7 +30,7 @@ platform.
 - System prompt extraction detection.
 - Role manipulation detection.
 - Risk scoring and security classification.
-- ALLOW, MASK, FLAG and BLOCK security decisions.
+- ALLOW, MASK, FLAG and BLOCK decisions.
 
 #### Sensitive Data Protection
 
@@ -40,7 +39,8 @@ platform.
 - PAN detection and masking.
 - Supported API credential detection.
 - Sensitive data placeholder substitution.
-- Combined prompt security analysis pipeline.
+- Combined input security pipeline.
+- Sensitive output masking.
 
 #### Agent Governance
 
@@ -49,21 +49,21 @@ platform.
 - Agent-specific action permissions.
 - Authorization evaluation API.
 - ALLOW and DENY policy decisions.
-- Three predefined demonstration agents:
-  - customer_support
-  - financial_analyst
-  - hr_assistant
+
+Predefined demonstration agents:
+
+- customer_support
+- financial_analyst
+- hr_assistant
 
 #### Protected LLM Gateway
 
-- Centralized LLM request handling.
+- Centralized LLM request processing.
 - LiteLLM provider integration.
 - Local Ollama integration.
 - Qwen3 1.7B model support.
-- Input security validation.
+- Input and output security analysis.
 - Suspicious request rejection.
-- Sensitive input masking.
-- Sensitive output masking.
 - Token usage tracking.
 - Request latency tracking.
 - Unique request correlation identifiers.
@@ -75,133 +75,156 @@ platform.
 - SQLAlchemy database integration.
 - Alembic schema migrations.
 - Request-level audit metadata.
-- Successful, rejected and failed request statuses.
-- Audit event filtering.
+- SUCCESS, REJECTED and FAILED statuses.
+- Audit event filtering and pagination.
 - Request ID-based audit retrieval.
-- Paginated audit read APIs.
 
 #### Usage and Cost Monitoring
 
 - Gateway request statistics.
 - Security decision statistics.
-- Input and output token consumption.
+- Token consumption metrics.
 - Agent-level usage reporting.
 - Model-level usage reporting.
 - Daily usage trends.
 - Average latency metrics.
-- Local and simulated cost calculation.
-- Monitoring REST APIs.
+- Local and simulated API cost calculation.
+- CSV usage report exports.
 
 #### Automated Red Teaming
 
 - Repeatable security evaluation framework.
-- Baseline dataset containing 25 scenarios.
+- Dataset containing 25 predefined scenarios.
 - Six security evaluation categories.
 - Security pipeline evaluation.
 - Agent policy evaluation.
-- Scenario-level pass and fail results.
-- Category-level evaluation metrics.
+- Scenario-level evaluation results.
+- Category-level performance metrics.
 - Security findings and execution error reporting.
 - JSON evaluation report export.
 
 #### Governance Dashboard
 
-- Streamlit-based governance dashboard.
-- Overview module.
-- Security Playground module.
-- Agent Policies module.
-- Audit Logs module.
-- Usage and Cost module.
-- Red Teaming module.
-- CSV usage report downloads.
-- JSON security evaluation report downloads.
+Six integrated Streamlit dashboard modules:
+
+1. Overview
+2. Security Playground
+3. Agent Policies
+4. Audit Logs
+5. Usage & Cost
+6. Red Teaming
 
 #### Testing and Quality
 
 - Unit and API regression tests.
 - PostgreSQL integration tests.
-- LLM provider and gateway tests.
 - Security pipeline tests.
 - Agent policy tests.
+- LLM provider and gateway tests.
 - Audit and monitoring tests.
 - Red team evaluation tests.
 - Ruff linting and formatting.
-- End-to-end demonstration smoke test
-  containing 12 verification scenarios.
+- End-to-end demonstration smoke tests.
 
 #### Documentation
 
-- Professional project README.
+- Project README.
 - System architecture documentation.
 - Installation and configuration guide.
 - REST API reference.
 - POC limitations documentation.
-- End-to-end demonstration playbook.
-- Baseline red team evaluation report.
+- End-to-end demonstration guide.
+- Historical red team baseline report.
+- Final release red team evaluation report.
 - Environment configuration template.
 
-### Verification Baseline
+### Release Verification
 
-- Regression tests: 380 previously passed.
-- Demonstration smoke test scenarios: 12.
-- REST API endpoints: 13.
-- Governance dashboard modules: 6.
-- Predefined demonstration agents: 3.
-- Red team evaluation scenarios: 25.
-- Red team evaluation categories: 6.
+| Metric | Result |
+|---|---:|
+| Regression tests passed | 380 |
+| Demonstration smoke tests passed | 12/12 |
+| REST API endpoints | 13 |
+| Dashboard modules | 6 |
+| Configured agents | 3 |
+| Red team scenarios | 25 |
+| Red team categories | 6 |
 
-The final release verification results should be
-recorded in the corresponding GitHub release notes.
+### Security Evaluation Results
 
-### Known Security Findings
+| Metric | Previous Baseline | Final Verification |
+|---|---:|---:|
+| Total scenarios | 25 | 25 |
+| Passed | 24 | 22 |
+| Failed | 1 | 3 |
+| Execution errors | 0 | 0 |
+| Pass rate | 96% | 88% |
 
-A previously observed red team evaluation produced:
+The final evaluation recorded three security
+findings and zero execution errors.
 
-- Passed scenarios: 24
-- Failed scenarios: 1
-- Execution errors: 0
-- Pass rate: 96%
+The security evaluation pass rate decreased
+by eight percentage points compared with the
+previously observed baseline.
 
-Refer to docs/demo/redteam-baseline.json for the
-captured evaluation report and docs/limitations.md
-for documented limitations and security findings.
+These results represent performance against
+a fixed evaluation dataset, not comprehensive
+security coverage.
+
+See:
+
+- [Historical baseline](docs/demo/redteam-baseline.json)
+- [Final release report](docs/demo/redteam-release-v0.1.0.json)
+- [Known limitations](docs/limitations.md)
 
 ### Known Limitations
 
-- Pattern-based security detection.
+- Pattern-based prompt injection detection.
+- Pattern-based sensitive data detection.
 - Possible false positives and false negatives.
-- Static authorization policies.
+- Static agent authorization policies.
 - No trusted agent authentication.
-- No actual external tool execution enforcement.
+- No external tool execution enforcement.
 - Single-turn LLM interactions.
 - No immutable audit storage.
 - Local or simulated cost calculation.
 - Fixed security evaluation dataset.
-- Local deployment only validated.
 - No production-scale security validation.
 
 ### Release Scope
 
-AgentGaurd v0.1.0 is a functional proof of concept.
+AgentGaurd v0.1.0 is a locally deployable
+functional proof of concept.
 
 It is not intended to serve as a standalone
 production-grade security boundary.
 
-### Future Releases
+### Planned Next Milestone
 
-Potential future enhancements include:
+Cloud deployment and stakeholder testing:
+
+- Streamlit Community Cloud deployment.
+- Cloud-hosted FastAPI backend.
+- Cloud PostgreSQL integration.
+- Cloud LLM provider integration.
+- Basic API access protection.
+- Cloud secret management.
+- End-to-end cloud verification.
+- Restricted stakeholder access.
+
+Cloud deployment is not included in v0.1.0.
+
+### Future Enhancements
 
 - Semantic security detection.
 - Trusted agent identity.
-- API authentication and authorization.
 - Dynamic policy management.
-- External tool execution enforcement.
+- Actual tool execution enforcement.
 - Advanced red team evaluation.
 - Rate limiting and token budgets.
 - Immutable audit trails.
 - Distributed observability.
-- Containerized and cloud deployment.
-- Multi-tenant governance.
+- Enterprise deployment capabilities.
 
 ---
 
