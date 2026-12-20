@@ -52,3 +52,6 @@ models/
 # Temporary files
 tmp/
 temp/
+
+# Streamlit local secrets
+.streamlit/secrets.toml
