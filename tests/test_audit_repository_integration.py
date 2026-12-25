@@ -19,7 +19,6 @@ from agentguard.audit.models import AuditEvent
 from agentguard.audit.repository import AuditRepository
 from agentguard.database.connection import get_session_factory
 
-
 pytestmark = [
     pytest.mark.integration,
     pytest.mark.skipif(

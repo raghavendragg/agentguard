@@ -12,7 +12,6 @@ from agentguard.database.config import get_database_config
 from agentguard.database.connection import get_session_factory
 from agentguard.llm.config import get_llm_config
 
-
 pytestmark = [
     pytest.mark.integration,
     pytest.mark.skipif(
@@ -32,8 +31,7 @@ def request_id():
         or config.schema_name != "agentguard_audit"
     ):
         pytest.fail(
-            "Committed audit tests require the local "
-            "AgentGaurd development database"
+            "Committed audit tests require the local AgentGaurd development database"
         )
 
     test_request_id = uuid4()
@@ -44,9 +42,7 @@ def request_id():
     finally:
         with get_session_factory()() as session:
             session.execute(
-                delete(AuditEvent).where(
-                    AuditEvent.request_id == test_request_id
-                )
+                delete(AuditEvent).where(AuditEvent.request_id == test_request_id)
             )
 
             session.commit()

@@ -10,7 +10,6 @@ from agentguard.database.connection import (
     get_engine,
 )
 
-
 pytestmark = [
     pytest.mark.integration,
     pytest.mark.skipif(

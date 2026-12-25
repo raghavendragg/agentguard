@@ -9,18 +9,13 @@ class AgentID(StrEnum):
     HR_ASSISTANT = "hr_assistant"
 
 
-REGISTERED_AGENTS = frozenset(
-    agent.value for agent in AgentID
-)
+REGISTERED_AGENTS = frozenset(agent.value for agent in AgentID)
 
 
 def is_registered_agent(agent_id: str) -> bool:
     """Check whether an agent is registered."""
 
-    return (
-        isinstance(agent_id, str)
-        and agent_id in REGISTERED_AGENTS
-    )
+    return isinstance(agent_id, str) and agent_id in REGISTERED_AGENTS
 
 
 def get_registered_agent(

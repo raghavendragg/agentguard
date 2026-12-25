@@ -2,7 +2,6 @@ import math
 
 from agentguard.audit.enums import InputAction, OutputAction
 
-
 MAX_POSTGRES_INTEGER = 2_147_483_647
 
 

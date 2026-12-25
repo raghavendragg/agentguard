@@ -4,11 +4,11 @@ import pytest
 from pydantic import ValidationError
 
 from agentguard.monitoring.cost_calculator import (
+    PRICED_MODEL,
     CostCalculator,
     CostConfig,
     get_cost_config,
 )
-
 
 # TC01: Local Ollama cost.
 
@@ -21,9 +21,9 @@ def test_local_cost():
         completion_tokens=500000,
     )
 
-    assert result["input_cost"] == Decimal("0")
-    assert result["output_cost"] == Decimal("0")
-    assert result["total_cost"] == Decimal("0")
+    assert result["input_cost"] == Decimal(0)
+    assert result["output_cost"] == Decimal(0)
+    assert result["total_cost"] == Decimal(0)
     assert result["is_simulated"] is False
 
 
@@ -36,6 +36,7 @@ def test_simulated_cost():
     result = calculator.calculate(
         prompt_tokens=1000000,
         completion_tokens=500000,
+        model=PRICED_MODEL,
     )
 
     assert result["input_cost"] == Decimal("0.50")
@@ -55,7 +56,7 @@ def test_zero_tokens():
         completion_tokens=0,
     )
 
-    assert result["total_cost"] == Decimal("0")
+    assert result["total_cost"] == Decimal(0)
 
 
 # TC04: Invalid token counts.
@@ -93,6 +94,7 @@ def test_custom_pricing():
     result = calculator.calculate(
         prompt_tokens=500000,
         completion_tokens=250000,
+        model=PRICED_MODEL,
     )
 
     assert result["input_cost"] == Decimal("1.00")
@@ -124,7 +126,7 @@ def test_enrich_usage():
 
     records = [
         {
-            "agent_id": "customer_support",
+            "model": PRICED_MODEL,
             "prompt_tokens": 1000000,
             "completion_tokens": 500000,
             "total_tokens": 1500000,
@@ -134,8 +136,7 @@ def test_enrich_usage():
     result = calculator.enrich_usage(records)
 
     assert len(result) == 1
-
-    assert result[0]["agent_id"] == "customer_support"
+    assert result[0]["model"] == PRICED_MODEL
 
     assert result[0]["cost"]["total_cost"] == Decimal("1.25")
 
@@ -176,3 +177,142 @@ def test_environment_configuration(monkeypatch):
     assert config.input_price_per_million == Decimal("2.00")
 
     assert config.output_price_per_million == Decimal("4.00")
+
+
+@pytest.mark.parametrize(
+    "model",
+    [
+        "ollama_chat/qwen3:1.7b",
+        "groq/unknown-model",
+        None,
+    ],
+)
+def test_unpriced_model(model):
+    calculator = CostCalculator(CostConfig(mode="simulated"))
+
+    result = calculator.calculate(
+        prompt_tokens=10000,
+        completion_tokens=5000,
+        model=model,
+    )
+
+    assert result["total_cost"] == Decimal(0)
+    assert result["prompt_tokens"] == 0
+    assert result["completion_tokens"] == 0
+
+
+def test_local_mode_with_groq_model():
+    calculator = CostCalculator(CostConfig(mode="local"))
+
+    result = calculator.calculate(
+        prompt_tokens=10000,
+        completion_tokens=5000,
+        model=PRICED_MODEL,
+    )
+
+    assert result["total_cost"] == Decimal(0)
+    assert result["is_simulated"] is False
+
+
+def test_mixed_model_cost():
+    calculator = CostCalculator(CostConfig(mode="simulated"))
+
+    records = [
+        {
+            "model": "ollama_chat/qwen3:1.7b",
+            "prompt_tokens": 20000,
+            "completion_tokens": 10000,
+        },
+        {
+            "model": PRICED_MODEL,
+            "prompt_tokens": 10000,
+            "completion_tokens": 5000,
+        },
+        {
+            "model": "unknown-model",
+            "prompt_tokens": 5000,
+            "completion_tokens": 2000,
+        },
+    ]
+
+    result = calculator.calculate_model_usage(records)
+
+    assert result["prompt_tokens"] == 10000
+    assert result["completion_tokens"] == 5000
+
+    assert result["input_cost"] == Decimal("0.005")
+    assert result["output_cost"] == Decimal("0.0075")
+    assert result["total_cost"] == Decimal("0.0125")
+
+
+def test_empty_model_usage():
+    calculator = CostCalculator(CostConfig(mode="simulated"))
+
+    result = calculator.calculate_model_usage([])
+
+    assert result["prompt_tokens"] == 0
+    assert result["completion_tokens"] == 0
+    assert result["total_cost"] == Decimal(0)
+
+
+def test_mixed_agent_model_cost():
+    calculator = CostCalculator(CostConfig(mode="simulated"))
+
+    agents = [
+        {
+            "agent_id": "customer_support",
+            "prompt_tokens": 30000,
+            "completion_tokens": 15000,
+            "total_tokens": 45000,
+        },
+        {
+            "agent_id": "hr_assistant",
+            "prompt_tokens": 10000,
+            "completion_tokens": 5000,
+            "total_tokens": 15000,
+        },
+        {
+            "agent_id": "financial_analyst",
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0,
+        },
+    ]
+
+    agent_models = [
+        {
+            "agent_id": "customer_support",
+            "model": "ollama_chat/qwen3:1.7b",
+            "prompt_tokens": 20000,
+            "completion_tokens": 10000,
+        },
+        {
+            "agent_id": "customer_support",
+            "model": PRICED_MODEL,
+            "prompt_tokens": 10000,
+            "completion_tokens": 5000,
+        },
+        {
+            "agent_id": "hr_assistant",
+            "model": "ollama_chat/qwen3:1.7b",
+            "prompt_tokens": 10000,
+            "completion_tokens": 5000,
+        },
+    ]
+
+    results = calculator.enrich_agent_usage(
+        agent_records=agents,
+        agent_model_records=agent_models,
+    )
+
+    assert len(results) == 3
+
+    assert results[0]["total_tokens"] == 45000
+
+    assert results[0]["cost"]["total_cost"] == Decimal("0.0125")
+
+    assert results[1]["cost"]["total_cost"] == Decimal(0)
+
+    assert results[2]["cost"]["total_cost"] == Decimal(0)
+
+    assert "cost" not in agents[0]

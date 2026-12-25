@@ -1,8 +1,6 @@
 import streamlit as st
-
 from api_client import APIClient, APIClientError
 from config import AGENTS
-
 
 # POC display reference.
 # Actual authorization decisions are made by the backend.
@@ -127,19 +125,18 @@ def render_policy_reference():
         POLICY_REFERENCE.items(),
         strict=True,
     ):
-        with column:
-            with st.container(border=True):
-                st.markdown(f"**{agent_id}**")
+        with column, st.container(border=True):
+            st.markdown(f"**{agent_id}**")
 
-                st.caption("Allowed Tools")
+            st.caption("Allowed Tools")
 
-                for tool_name in policy["tools"]:
-                    st.text(f"✓ {tool_name}")
+            for tool_name in policy["tools"]:
+                st.text(f"✓ {tool_name}")
 
-                st.caption("Allowed Actions")
+            st.caption("Allowed Actions")
 
-                for action in policy["actions"]:
-                    st.text(f"✓ {action}")
+            for action in policy["actions"]:
+                st.text(f"✓ {action}")
 
 
 def render_selected_permissions(agent_id: str):

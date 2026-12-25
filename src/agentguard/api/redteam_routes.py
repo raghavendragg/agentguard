@@ -12,7 +12,6 @@ from agentguard.redteam.report import (
 )
 from agentguard.redteam.runner import RedTeamRunner
 
-
 logger = logging.getLogger(__name__)
 
 

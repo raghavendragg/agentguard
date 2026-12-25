@@ -29,7 +29,6 @@ from agentguard.llm.request_context import GatewayRequestContext
 from agentguard.security.pii_detector import detect_sensitive_data
 from agentguard.security.security_pipeline import analyze_prompt
 
-
 logger = logging.getLogger(__name__)
 
 

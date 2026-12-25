@@ -23,7 +23,6 @@ from agentguard.audit.filters import (
 from agentguard.audit.repository import AuditRepository
 from agentguard.database.connection import get_db
 
-
 logger = logging.getLogger(__name__)
 
 

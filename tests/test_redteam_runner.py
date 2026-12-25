@@ -5,7 +5,6 @@ import pytest
 
 from agentguard.redteam.runner import RedTeamRunner
 
-
 SECURITY_PATH = "agentguard.redteam.runner.analyze_prompt"
 
 POLICY_PATH = "agentguard.redteam.runner.evaluate_policy"

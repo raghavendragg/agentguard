@@ -1,10 +1,11 @@
 """End-to-end smoke test for the running AgentGaurd POC."""
 
+import os
 import sys
+from decimal import Decimal
 from time import perf_counter
 
 import httpx
-
 
 BASE_URL = "http://127.0.0.1:8000"
 AGENT_ID = "customer_support"
@@ -286,6 +287,13 @@ class DemoSmokeTest:
         usage = result["usage"]
         cost = result["cost"]
 
+        expected_mode = os.getenv("COST_MODE", "local")
+
+        self.require(
+            cost["pricing_mode"] == expected_mode,
+            "Backend pricing mode does not match expected mode.",
+        )
+
         self.require(
             usage["total_requests"] >= 2,
             "Expected gateway activity was not recorded.",
@@ -301,16 +309,83 @@ class DemoSmokeTest:
             "Monitoring request counts are inconsistent.",
         )
 
-        if cost["pricing_mode"] == "local":
+        total_cost = Decimal(cost["total_cost"])
+
+        self.require(
+            total_cost >= Decimal(0),
+            "Estimated cost cannot be negative.",
+        )
+
+        if expected_mode == "local":
             self.require(
-                float(cost["total_cost"]) == 0.0,
+                total_cost == Decimal(0),
                 "Unexpected external cost in local mode.",
+            )
+
+        else:
+            self.require(
+                cost["is_simulated"] is True,
+                "Expected simulated pricing.",
+            )
+
+            models = self.get("/api/v1/monitoring/models")
+
+            expected_input_tokens = 0
+            expected_output_tokens = 0
+
+            input_price = Decimal(cost["input_price_per_million"])
+
+            output_price = Decimal(cost["output_price_per_million"])
+
+            for record in models:
+                model_cost = Decimal(record["cost"]["total_cost"])
+
+                if record["model"] == "groq/openai/gpt-oss-20b":
+                    expected_input_tokens += record["prompt_tokens"]
+
+                    expected_output_tokens += record["completion_tokens"]
+
+                    expected_model_cost = (
+                        Decimal(record["prompt_tokens"]) * input_price
+                        + Decimal(record["completion_tokens"]) * output_price
+                    ) / Decimal(1000000)
+
+                    self.require(
+                        model_cost == expected_model_cost,
+                        "Groq model cost is incorrect.",
+                    )
+
+                else:
+                    self.require(
+                        model_cost == Decimal(0),
+                        "Unpriced model has a non-zero cost.",
+                    )
+
+            expected_cost = (
+                Decimal(expected_input_tokens) * input_price
+                + Decimal(expected_output_tokens) * output_price
+            ) / Decimal(1000000)
+
+            self.require(
+                cost["prompt_tokens"] == expected_input_tokens,
+                "Priced input token count is incorrect.",
+            )
+
+            self.require(
+                cost["completion_tokens"] == expected_output_tokens,
+                "Priced output token count is incorrect.",
+            )
+
+            self.require(
+                total_cost == expected_cost,
+                "Summary cost does not match model usage.",
             )
 
         return (
             f"Requests: {usage['total_requests']} | "
             f"Tokens: {usage['total_tokens']} | "
-            f"Pricing: {cost['pricing_mode']}"
+            f"Pricing: {cost['pricing_mode']} | "
+            f"Cost: ${total_cost:.6f}"
         )
 
     def test_redteam(self):

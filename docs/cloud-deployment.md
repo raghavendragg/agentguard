@@ -92,14 +92,25 @@ in the release limitations.
 
 ## 8. Implementation Tracker
 
-- [ ] 13.1 Cloud deployment preparation
-- [ ] 13.2 Cloud PostgreSQL setup
+
+## 8. Implementation Tracker
+
+- [x] 13.1 Cloud deployment preparation
+- [x] 13.2 Cloud PostgreSQL setup
 - [ ] 13.3 Cloud LLM integration
+  - [x] Cloud LLM provider setup and connectivity
+  - [x] Groq model and LiteLLM verification
+  - [x] Multi-provider implementation
+  - [x] Provider-aware cost monitoring
+  - [x] Cloud end-to-end verification
+  - [x] Local backward compatibility
+  - [ ] Documentation and Git commit
 - [ ] 13.4 Basic cloud access security
 - [ ] 13.5 FastAPI deployment
 - [ ] 13.6 Streamlit Cloud deployment
 - [ ] 13.7 End-to-end cloud verification
 - [ ] 13.8 Stakeholder access and feedback
+
 
 ## 9. Deployment URLs
 
@@ -113,7 +124,25 @@ never be included in this document.
 
 ## 10. Deployment Status
 
-Cloud deployment preparation in progress.
+
+## 10. Deployment Status
+
+Cloud PostgreSQL and cloud LLM integrations have
+been implemented and validated.
+
+AgentGaurd supports two operating modes:
+
+- Local PostgreSQL with Ollama inference.
+- Neon PostgreSQL with Groq inference.
+
+FastAPI and Streamlit continue to run locally.
+
+Hosted application deployment, API access protection
+and restricted stakeholder access remain pending.
+
+The proposed cloud release version is v0.2.0.
+The current application version remains v0.1.0.
+
 
 ## 13.2 – Cloud PostgreSQL Setup
 
@@ -241,3 +270,419 @@ Alembic schema consistency and migration idempotency checks passed.
 Step 13.3 – Cloud LLM Integration using Groq.
 
 The existing LiteLLM provider will be extended to support cloud inference while preserving local Ollama compatibility.
+
+
+---
+
+## 13.3 – Cloud LLM Integration
+
+**Status:** Implementation and validation completed;
+documentation and Git commit pending.
+
+### Objective
+
+Extend the existing protected LLM gateway to support
+cloud inference through Groq while preserving local
+Ollama functionality.
+
+The implementation reuses the existing LiteLLM
+abstraction, security pipeline, audit services,
+monitoring APIs and governance dashboard.
+
+### 13.3.1 – Validated Architecture
+
+```mermaid
+flowchart TD
+    U[User or Client Application]
+    S[Local Streamlit Dashboard]
+    F[Local FastAPI Gateway]
+    C[Environment Configuration]
+    L[Local Mode]
+    R[Cloud Mode]
+    O[Ollama - Qwen3 1.7B]
+    P[(Local PostgreSQL)]
+    G[Groq - GPT OSS 20B]
+    N[(Neon PostgreSQL)]
+
+    U --> S
+    S --> F
+    F --> C
+    C --> L
+    C --> R
+    L --> O
+    L --> P
+    R --> G
+    R -->|TLS verify-full| N
+```
+
+Both operating modes use the same application
+codebase.
+
+The selected environment determines the database,
+LLM provider and cost calculation configuration.
+
+### 13.3.2 – Operating Modes
+
+| Parameter | Local | Cloud |
+|---|---|---|
+| Environment file | .env | .env.cloud |
+| APP_ENV | local | cloud |
+| Database | Local PostgreSQL | Neon PostgreSQL |
+| LLM provider | ollama | groq |
+| LLM model | ollama_chat/qwen3:1.7b | groq/openai/gpt-oss-20b |
+| LLM abstraction | LiteLLM | LiteLLM |
+| Cost mode | local | simulated |
+| Maximum output tokens | 256 | 1024 |
+| LLM timeout | 120 seconds | 60 seconds |
+| Temperature | 0.2 | 0.2 |
+| Application hosting | Local | Local |
+
+The local mode remains available for development
+and offline inference.
+
+Cloud mode requires internet connectivity and
+valid cloud service credentials.
+
+### 13.3.3 – Cloud LLM Configuration
+
+The following non-secret configuration values are
+used for the cloud demonstration environment.
+
+```dotenv
+APP_ENV=cloud
+
+LLM_PROVIDER=groq
+LLM_MODEL=groq/openai/gpt-oss-20b
+LLM_TEMPERATURE=0.2
+LLM_MAX_TOKENS=1024
+LLM_TIMEOUT=60
+LLM_REASONING_EFFORT=low
+
+COST_MODE=simulated
+COST_CURRENCY=USD
+COST_INPUT_PRICE_PER_MILLION=0.50
+COST_OUTPUT_PRICE_PER_MILLION=1.50
+
+DASHBOARD_API_BASE_URL=http://127.0.0.1:8000
+DASHBOARD_API_TIMEOUT=30
+DASHBOARD_GATEWAY_TIMEOUT=150
+```
+
+DATABASE_URL and GROQ_API_KEY must be supplied
+through the ignored environment file or a secure
+secret management mechanism.
+
+Actual credentials must never be included in
+documentation or committed to Git.
+
+### 13.3.4 – Implementation Changes
+
+- Extended centralized LLM configuration.
+- Added provider-specific configuration validation.
+- Added Groq inference through LiteLLM.
+- Preserved local Ollama inference.
+- Added trusted Groq model identifier validation.
+- Added provider-specific inference parameters.
+- Added sanitized provider error handling.
+- Preserved existing gateway security decisions.
+- Preserved input and output sensitive data masking.
+- Enhanced sanitized audit persistence diagnostics.
+- Added provider-aware simulated cost calculation.
+- Updated summary, agent and model cost reporting.
+- Updated dashboard cost presentation.
+- Extended demonstration smoke tests.
+- Added LLM configuration and provider tests.
+- Added a Groq connectivity verification script.
+
+No new database migration revision was required.
+
+### 13.3.5 – Cost Calculation
+
+Local mode reports zero modeled external LLM
+API charges.
+
+Simulated cloud pricing uses the following
+illustrative rates:
+
+| Token category | USD per million tokens |
+|---|---:|
+| Input tokens | 0.50 |
+| Output tokens | 1.50 |
+
+Simulated cost is calculated as:
+
+Input cost =
+(input tokens / 1,000,000) x input rate
+
+Output cost =
+(output tokens / 1,000,000) x output rate
+
+Total cost = input cost + output cost
+
+The configured simulated rates apply only to
+the supported Groq model.
+
+Historical Ollama records remain included in
+overall usage statistics but are excluded from
+simulated priced token totals.
+
+Unknown or unpriced models report zero modeled
+cost. This does not establish that inference
+through those models is free.
+
+Simulated pricing is not actual provider billing.
+
+### 13.3.6 – Running AgentGaurd Locally
+
+Run commands from the repository root.
+
+Ensure local PostgreSQL and Ollama are running.
+
+Start FastAPI:
+
+```bash
+uv run --env-file .env python -m uvicorn \
+agentguard.main:app \
+--host 127.0.0.1 \
+--port 8000
+```
+
+Start Streamlit in a separate terminal:
+
+```bash
+uv run --env-file .env \
+python -m streamlit run dashboard/app.py
+```
+
+### 13.3.7 – Running AgentGaurd in Cloud Mode
+
+Ensure the cloud environment file contains valid
+Neon and Groq configuration.
+
+Stop any previously running FastAPI and Streamlit
+instances before switching environments.
+
+Clear stale shell environment variables that
+could override the selected configuration.
+
+Verify database and LLM connectivity:
+
+```bash
+uv run --env-file .env.cloud \
+python scripts/neon_connection_test.py
+
+uv run --env-file .env.cloud \
+python scripts/groq_connection_test.py
+```
+
+The Groq connectivity script may consume inference
+quota.
+
+Start FastAPI:
+
+```bash
+uv run --env-file .env.cloud python -m uvicorn \
+agentguard.main:app \
+--host 127.0.0.1 \
+--port 8000
+```
+
+Start Streamlit in a separate terminal:
+
+```bash
+uv run --env-file .env.cloud \
+python -m streamlit run dashboard/app.py
+```
+
+The application remains locally hosted while
+using external database and inference services.
+
+### 13.3.8 – Environment Verification
+
+Before performing gateway tests, confirm:
+
+- The intended APP_ENV is selected.
+- The database host matches the intended environment.
+- The database name is agentguard_db.
+- Cloud database connections use TLS verify-full.
+- The intended LLM provider and model are selected.
+- The intended cost mode is selected.
+- PostgreSQL connectivity is successful.
+
+Configuration should be validated in the same
+process that starts the backend when diagnosing
+environment switching problems.
+
+The monitoring summary can be inspected using:
+
+```bash
+curl -fsS \
+http://127.0.0.1:8000/api/v1/monitoring/summary
+```
+
+Local mode must report:
+
+- pricing_mode: local
+- is_simulated: false
+- total_cost: zero
+
+Cloud mode must report:
+
+- pricing_mode: simulated
+- is_simulated: true
+
+Cost mode alone is not sufficient to establish
+the identity of the connected database.
+
+### 13.3.9 – Verification Results
+
+Validation completed on 25 December 2026.
+
+| Verification | Result |
+|---|---|
+| Groq API connectivity | Passed |
+| LiteLLM cloud inference | Passed |
+| Cloud functional tests | 6/6 passed |
+| Cloud audit verification | 5/5 passed |
+| Cloud usage and cost verification | 7/7 passed |
+| Cloud smoke tests | 12/12 passed |
+| Cloud smoke reconciliation | 4/4 passed |
+| Cloud dashboard modules | 6/6 verified |
+| Cloud dashboard reconciliation | 3/3 passed |
+| Cloud restart persistence | 6/6 passed |
+| Local regression suite | Passed |
+| Local smoke tests | 12/12 passed |
+| Local reconciliation | 4/4 passed |
+| Local dashboard modules | 6/6 verified |
+| Local dashboard reconciliation | 3/3 passed |
+| Cloud configuration restoration | Passed |
+| Cloud-local data isolation | 3/3 passed |
+| Independent Neon SQL verification | Passed |
+
+Both smoke-test runs evaluated the fixed dataset
+of 25 red-team scenarios with zero execution errors.
+
+Zero execution errors do not imply that every
+security scenario passed.
+
+The historical v0.1.0 security evaluation result
+remains 22/25 passed, representing an 88% pass rate.
+
+### 13.3.10 – Database Isolation Results
+
+The local backward compatibility verification
+produced two additional local gateway audit records.
+
+The cloud database remained unchanged.
+
+| Metric | Local before | Local after | Cloud before | Cloud after |
+|---|---:|---:|---:|---:|
+| Total requests | 34 | 36 | 15 | 15 |
+| Successful requests | 19 | 20 | 8 | 8 |
+| Rejected requests | 15 | 16 | 7 | 7 |
+| Failed requests | 0 | 0 | 0 | 0 |
+| Simulated or modeled cost (USD) | 0 | 0 | 0.0020225 | 0.0020225 |
+
+The cloud database contained 2,086 total tokens
+before and after local verification.
+
+Cloud usage, security and cost summaries remained
+unchanged.
+
+Independent Neon SQL verification confirmed the
+cloud request counts and token totals.
+
+This verification demonstrates separation between
+the configured local and cloud databases.
+
+It does not establish production-grade tenant
+isolation.
+
+### 13.3.11 – Operational Observations
+
+#### Environment Variable Precedence
+
+Previously exported environment variables can
+override values in the selected environment file.
+
+Stop existing application processes, clear stale
+environment variables and verify the effective
+configuration before switching operating modes.
+
+#### Virtual Environment Selection
+
+Use the project-managed virtual environment
+through uv run.
+
+Deactivate unrelated parent virtual environments
+when they cause environment selection warnings.
+
+#### Neon Connectivity
+
+Intermittent database connectivity failures were
+observed during cloud backend startup.
+
+Troubleshooting included:
+
+- DNS resolution verification.
+- TCP connectivity verification.
+- PostgreSQL connection verification.
+- Effective configuration validation.
+
+Subsequent connectivity and application tests
+passed.
+
+The exact root cause of the intermittent failures
+has not been established.
+
+TLS verification must not be disabled as a
+connectivity workaround.
+
+#### Audit Persistence
+
+An initial cloud audit persistence failure was
+observed during gateway verification.
+
+Sanitized diagnostic logging was enhanced to
+improve failure-stage identification.
+
+Subsequent audit persistence and restart
+verification passed.
+
+The original failure's exact root cause remains
+unconfirmed.
+
+#### Monitoring Snapshot Mismatch
+
+An initial local reconciliation used a cloud
+monitoring snapshot as the local after-state.
+
+A controlled retry verified the environment,
+captured fresh snapshots and confirmed the
+expected local audit growth.
+
+The original cloud database remained unchanged.
+
+### 13.3.12 – Security and POC Restrictions
+
+- Only synthetic demonstration data is permitted.
+- Groq processes inference requests externally.
+- Pattern-based masking cannot guarantee removal
+  of every sensitive data element.
+- Provider credentials remain outside Git.
+- Neon connections require TLS verification.
+- Simulated cost is not actual billing.
+- Cloud service quotas and availability apply.
+- No production-grade authentication is implemented.
+- No per-user data isolation is implemented.
+- No rate limiting or budget enforcement is implemented.
+- Public application deployment remains pending.
+
+### Next Step
+
+Milestone 13.4 – Basic Cloud Access Security.
+
+Introduce lightweight access protection,
+request restrictions and secure configuration
+before deploying the backend and dashboard
+to hosted cloud services.

@@ -1,9 +1,7 @@
 from fastapi import APIRouter
 
 from agentguard.api.schemas import SecurityScanRequest, SecurityScanResponse
-
 from agentguard.security.security_pipeline import analyze_prompt
-
 
 router = APIRouter(prefix="/api/v1/security", tags=["Security"])
 

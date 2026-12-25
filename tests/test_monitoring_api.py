@@ -8,7 +8,6 @@ from sqlalchemy.exc import SQLAlchemyError
 from agentguard.database.connection import get_db
 from agentguard.main import app
 
-
 client = TestClient(app)
 
 BASE_URL = "/api/v1/monitoring"
@@ -121,7 +120,7 @@ def test_monitoring_summary(dependencies):
 
     assert data["cost"]["pricing_mode"] == "local"
 
-    assert Decimal(data["cost"]["total_cost"]) == Decimal("0")
+    assert Decimal(data["cost"]["total_cost"]) == Decimal(0)
 
     dependencies.get_summary.assert_called_once()
     dependencies.get_security_summary.assert_called_once()
@@ -243,24 +242,143 @@ def test_simulated_cost(
     dependencies,
     monkeypatch,
 ):
+    monkeypatch.setenv("COST_MODE", "simulated")
 
-    monkeypatch.setenv(
-        "COST_MODE",
-        "simulated",
-    )
+    dependencies.get_model_usage.return_value = [
+        {
+            "model": "ollama_chat/qwen3:1.7b",
+            "prompt_tokens": 100,
+            "completion_tokens": 100,
+        },
+        {
+            "model": "groq/openai/gpt-oss-20b",
+            "prompt_tokens": 100,
+            "completion_tokens": 200,
+        },
+    ]
 
     response = client.get(f"{BASE_URL}/summary")
 
     assert response.status_code == 200
 
-    cost = response.json()["cost"]
+    data = response.json()
+
+    assert data["usage"]["total_tokens"] == 500
+
+    cost = data["cost"]
 
     assert cost["is_simulated"] is True
-
     assert cost["pricing_mode"] == "simulated"
 
-    assert Decimal(cost["input_cost"]) == Decimal("0.000100")
+    assert cost["prompt_tokens"] == 100
+    assert cost["completion_tokens"] == 200
 
-    assert Decimal(cost["output_cost"]) == Decimal("0.000450")
+    assert Decimal(cost["input_cost"]) == Decimal("0.000050")
+    assert Decimal(cost["output_cost"]) == Decimal("0.000300")
+    assert Decimal(cost["total_cost"]) == Decimal("0.000350")
 
-    assert Decimal(cost["total_cost"]) == Decimal("0.000550")
+    dependencies.get_model_usage.assert_called_once()
+
+
+def test_simulated_agent_usage(
+    dependencies,
+    monkeypatch,
+):
+    monkeypatch.setenv("COST_MODE", "simulated")
+
+    dependencies.get_agent_model_usage.return_value = [
+        {
+            "agent_id": "customer_support",
+            "model": "ollama_chat/qwen3:1.7b",
+            "prompt_tokens": 100,
+            "completion_tokens": 100,
+        },
+        {
+            "agent_id": "customer_support",
+            "model": "groq/openai/gpt-oss-20b",
+            "prompt_tokens": 100,
+            "completion_tokens": 200,
+        },
+    ]
+
+    response = client.get(f"{BASE_URL}/agents")
+
+    assert response.status_code == 200
+
+    data = response.json()[0]
+
+    assert data["total_tokens"] == 500
+
+    assert data["cost"]["prompt_tokens"] == 100
+    assert data["cost"]["completion_tokens"] == 200
+
+    assert Decimal(data["cost"]["total_cost"]) == Decimal("0.000350")
+
+    dependencies.get_agent_model_usage.assert_called_once()
+
+
+def test_simulated_model_usage(
+    dependencies,
+    monkeypatch,
+):
+    monkeypatch.setenv("COST_MODE", "simulated")
+
+    base_record = {
+        "total_requests": 1,
+        "successful_requests": 1,
+        "failed_requests": 0,
+        "prompt_tokens": 100,
+        "completion_tokens": 200,
+        "total_tokens": 300,
+        "avg_llm_latency_ms": 500.0,
+    }
+
+    dependencies.get_model_usage.return_value = [
+        {
+            **base_record,
+            "model": "ollama_chat/qwen3:1.7b",
+        },
+        {
+            **base_record,
+            "model": "groq/openai/gpt-oss-20b",
+        },
+        {
+            **base_record,
+            "model": "unknown-model",
+        },
+    ]
+
+    response = client.get(f"{BASE_URL}/models")
+
+    assert response.status_code == 200
+
+    records = {record["model"]: record for record in response.json()}
+
+    assert Decimal(records["ollama_chat/qwen3:1.7b"]["cost"]["total_cost"]) == Decimal(
+        0
+    )
+
+    assert Decimal(records["groq/openai/gpt-oss-20b"]["cost"]["total_cost"]) == Decimal(
+        "0.000350"
+    )
+
+    assert Decimal(records["unknown-model"]["cost"]["total_cost"]) == Decimal(0)
+
+
+def test_simulated_cost_database_failure(
+    dependencies,
+    monkeypatch,
+):
+    monkeypatch.setenv("COST_MODE", "simulated")
+
+    dependencies.get_model_usage.side_effect = SQLAlchemyError(
+        "Internal database details"
+    )
+
+    response = client.get(f"{BASE_URL}/summary")
+
+    assert response.status_code == 503
+
+    assert response.json()["detail"]["code"] == ("MONITORING_UNAVAILABLE")
+
+    assert "Internal database details" not in response.text

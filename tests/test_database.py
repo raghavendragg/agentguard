@@ -1,6 +1,6 @@
 from unittest.mock import MagicMock, patch
-import certifi
 
+import certifi
 import pytest
 from pydantic import ValidationError
 from sqlalchemy.exc import OperationalError

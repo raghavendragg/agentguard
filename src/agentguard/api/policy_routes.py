@@ -1,9 +1,7 @@
 from fastapi import APIRouter
 
 from agentguard.api.schemas import PolicyCheckRequest, PolicyCheckResponse
-
 from agentguard.policy.policy_engine import evaluate_policy
-
 
 router = APIRouter(prefix="/api/v1/policy", tags=["Policy"])
 

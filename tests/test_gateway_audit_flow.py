@@ -13,7 +13,6 @@ from agentguard.llm.exceptions import (
 )
 from agentguard.main import app
 
-
 client = TestClient(app)
 
 GATEWAY_URL = "/api/v1/gateway/chat"

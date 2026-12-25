@@ -5,7 +5,6 @@ from fastapi.testclient import TestClient
 
 from agentguard.main import app
 
-
 client = TestClient(app)
 
 BASE_URL = "/api/v1/redteam"

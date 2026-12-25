@@ -22,14 +22,16 @@ def render_pricing_information(cost: dict):
 
     if is_simulated:
         st.warning(
-            "Simulated pricing mode. "
+            "Simulated pricing applies only to Groq GPT-OSS 20B. "
+            "Ollama and unknown models are not priced. "
             "Displayed costs are hypothetical estimates "
             "and do not represent actual provider bills."
         )
+
     else:
         st.info(
             "Local pricing mode. "
-            "External LLM API charges are zero. "
+            "Estimated external API costs are set to zero. "
             "Hardware and electricity costs are excluded."
         )
 
@@ -49,6 +51,21 @@ def render_pricing_information(cost: dict):
         "Output Price / 1M Tokens",
         format_cost(cost["output_price_per_million"]),
     )
+
+    if is_simulated:
+        st.caption("Priced model: groq/openai/gpt-oss-20b")
+
+        col4, col5 = st.columns(2)
+
+        col4.metric(
+            "Priced Input Tokens",
+            format_number(cost["prompt_tokens"]),
+        )
+
+        col5.metric(
+            "Priced Output Tokens",
+            format_number(cost["completion_tokens"]),
+        )
 
 
 def render_summary(usage: dict, cost: dict):
@@ -129,7 +146,7 @@ def render_summary(usage: dict, cost: dict):
     )
 
     col3.metric(
-        "Estimated Total Cost" if cost["is_simulated"] else "External API Cost",
+        "Simulated Total Cost" if cost["is_simulated"] else "Local Cost Estimate",
         format_cost(cost["total_cost"]),
     )
 
@@ -145,6 +162,10 @@ def prepare_usage_dataframe(
         row["total_cost_usd"] = float(record["cost"]["total_cost"])
 
         row["pricing_mode"] = record["cost"]["pricing_mode"]
+
+        row["cost_input_tokens"] = record["cost"]["prompt_tokens"]
+
+        row["cost_output_tokens"] = record["cost"]["completion_tokens"]
 
         rows.append(row)
 

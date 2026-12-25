@@ -1,8 +1,8 @@
 import pytest
 
 from agentguard.core.agent_registry import (
-    AgentID,
     REGISTERED_AGENTS,
+    AgentID,
     get_registered_agent,
     is_registered_agent,
 )
@@ -39,10 +39,7 @@ def test_unregistered_agent(agent_id):
 
 
 def test_get_registered_agent():
-    assert (
-        get_registered_agent("customer_support")
-        == "customer_support"
-    )
+    assert get_registered_agent("customer_support") == "customer_support"
 
 
 def test_unknown_agent_not_returned():
@@ -54,6 +51,4 @@ def test_sensitive_agent_not_returned():
 
 
 def test_agent_enum_consistency():
-    assert REGISTERED_AGENTS == {
-        agent.value for agent in AgentID
-    }
+    assert REGISTERED_AGENTS == {agent.value for agent in AgentID}

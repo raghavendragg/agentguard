@@ -6,7 +6,6 @@ from fastapi.testclient import TestClient
 
 from agentguard.main import app
 
-
 client = TestClient(app)
 
 GATEWAY_URL = "/api/v1/gateway/chat"
@@ -186,3 +185,55 @@ def test_length_finish_reason(dependencies):
     event = get_audit_event(audit_service)
 
     assert event.status == "SUCCESS"
+
+
+def test_groq_model_alias_normalized(
+    dependencies,
+):
+    provider, audit_service = dependencies
+
+    configured_model = "groq/openai/gpt-oss-20b"
+
+    provider.config.model = configured_model
+
+    provider.generate.return_value["model"] = "openai/gpt-oss-20b"
+
+    response = send_request()
+
+    assert response.status_code == 200
+
+    assert response.json()["model"] == configured_model
+
+    event = get_audit_event(audit_service)
+
+    assert event.status == "SUCCESS"
+    assert event.model == configured_model
+    assert event.total_tokens == 30
+
+    provider.generate.assert_called_once()
+
+
+def test_untrusted_groq_gateway_model(
+    dependencies,
+):
+    provider, audit_service = dependencies
+
+    configured_model = "groq/openai/gpt-oss-20b"
+
+    provider.config.model = configured_model
+
+    provider.generate.return_value["model"] = "openai/gpt-oss-120b"
+
+    response = send_request()
+
+    assert response.status_code == 502
+
+    assert response.json()["detail"]["code"] == "INVALID_LLM_RESPONSE"
+
+    event = get_audit_event(audit_service)
+
+    assert event.status == "FAILED"
+    assert event.model == configured_model
+    assert event.total_tokens is None
+
+    assert "openai/gpt-oss-120b" not in response.text

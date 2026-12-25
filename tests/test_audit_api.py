@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from types import SimpleNamespace
 from unittest.mock import patch
 from uuid import uuid4
@@ -9,7 +9,6 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from agentguard.database.connection import get_db
 from agentguard.main import app
-
 
 BASE_URL = "/api/v1/audit"
 
@@ -42,7 +41,7 @@ def audit_event():
     return SimpleNamespace(
         event_id=uuid4(),
         request_id=uuid4(),
-        created_at=datetime.now(timezone.utc),
+        created_at=datetime.now(UTC),
         agent_id="customer_support",
         event_type="GATEWAY_CHAT",
         status="SUCCESS",

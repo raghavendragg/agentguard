@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from sqlalchemy import text
@@ -187,7 +187,7 @@ class UsageMonitoringService:
         if type(days) is not int or not 1 <= days <= 90:
             raise ValueError("Days must be an integer between 1 and 90")
 
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
 
         start_time = now.replace(
             hour=0,

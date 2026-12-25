@@ -15,7 +15,6 @@ from agentguard.database.connection import get_db
 from agentguard.monitoring.cost_calculator import CostCalculator
 from agentguard.monitoring.usage_service import UsageMonitoringService
 
-
 logger = logging.getLogger(__name__)
 
 
@@ -56,17 +55,23 @@ def get_monitoring_summary(
 
     try:
         service = UsageMonitoringService(session)
-
         calculator = CostCalculator()
 
         usage = service.get_summary()
-
         security = service.get_security_summary()
 
-        cost = calculator.calculate(
-            prompt_tokens=usage["total_prompt_tokens"],
-            completion_tokens=usage["total_completion_tokens"],
-        )
+        if calculator.config.mode == "local":
+            cost = calculator.calculate(
+                prompt_tokens=usage["total_prompt_tokens"],
+                completion_tokens=usage["total_completion_tokens"],
+            )
+
+        else:
+            model_usage = service.get_model_usage()
+
+            cost = calculator.calculate_model_usage(
+                model_usage,
+            )
 
         return {
             "usage": usage,
@@ -89,12 +94,20 @@ def get_agent_usage(
 
     try:
         service = UsageMonitoringService(session)
-
         calculator = CostCalculator()
 
         usage_records = service.get_agent_usage()
 
-        return calculator.enrich_usage(usage_records)
+        if calculator.config.mode == "simulated" and usage_records:
+            agent_model_records = service.get_agent_model_usage()
+
+        else:
+            agent_model_records = []
+
+        return calculator.enrich_agent_usage(
+            agent_records=usage_records,
+            agent_model_records=agent_model_records,
+        )
 
     except SQLAlchemyError:
         raise monitoring_unavailable() from None
@@ -111,7 +124,6 @@ def get_model_usage(
 
     try:
         service = UsageMonitoringService(session)
-
         calculator = CostCalculator()
 
         usage_records = service.get_model_usage()

@@ -17,9 +17,7 @@ class GatewayRequestContext:
 
     agent_id: str | None
 
-    request_id: UUID = field(
-        default_factory=uuid4
-    )
+    request_id: UUID = field(default_factory=uuid4)
 
     start_time: float = field(
         default_factory=time.perf_counter,
@@ -45,16 +43,13 @@ class GatewayRequestContext:
     def __post_init__(self) -> None:
         """Remove unregistered agent identifiers."""
 
-        self.agent_id = get_registered_agent(
-            self.agent_id
-        )
+        self.agent_id = get_registered_agent(self.agent_id)
 
     @property
     def total_latency_ms(self) -> float:
         """Elapsed gateway processing time."""
 
         return round(
-            (time.perf_counter() - self.start_time)
-            * 1000,
+            (time.perf_counter() - self.start_time) * 1000,
             2,
         )

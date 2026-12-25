@@ -1,6 +1,5 @@
 import pandas as pd
 import streamlit as st
-
 from api_client import APIClient, APIClientError
 
 
@@ -135,13 +134,15 @@ def render_usage_metrics(
 
     if cost["is_simulated"]:
         st.caption(
-            "Cost is estimated using configured "
-            "simulation pricing, not actual provider billing."
+            "Simulated pricing applies only to recorded "
+            "Groq GPT-OSS 20B token usage. "
+            "Ollama and unknown models are not priced. "
+            "This is not actual provider billing."
         )
 
     else:
         st.caption(
-            "Local inference has no external API charges. "
+            "Local pricing mode reports zero estimated API cost. "
             "Hardware and electricity costs are excluded."
         )
 

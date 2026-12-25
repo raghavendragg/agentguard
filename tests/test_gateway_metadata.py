@@ -1,4 +1,3 @@
-
 from unittest.mock import patch
 from uuid import UUID, uuid4
 
@@ -10,26 +9,17 @@ from agentguard.core.metadata_validator import (
 )
 from agentguard.main import app
 
-
 client = TestClient(app)
 
 GATEWAY_URL = "/api/v1/gateway/chat"
 
-PROVIDER_PATH = (
-    "agentguard.llm.gateway_service.LLMProvider"
-)
+PROVIDER_PATH = "agentguard.llm.gateway_service.LLMProvider"
 
-AUDIT_PATH = (
-    "agentguard.llm.gateway_audit.AuditService"
-)
+AUDIT_PATH = "agentguard.llm.gateway_audit.AuditService"
 
-SECURITY_PATH = (
-    "agentguard.llm.gateway_service.analyze_prompt"
-)
+SECURITY_PATH = "agentguard.llm.gateway_service.analyze_prompt"
 
-OUTPUT_SECURITY_PATH = (
-    "agentguard.llm.gateway_service.detect_sensitive_data"
-)
+OUTPUT_SECURITY_PATH = "agentguard.llm.gateway_service.detect_sensitive_data"
 
 MODEL_NAME = "ollama_chat/qwen3:1.7b"
 
@@ -97,14 +87,9 @@ def assert_failed_event(
     assert event.http_status == http_status
     assert event.error_code == error_code
 
-    assert event.request_id == UUID(
-        detail["request_id"]
-    )
+    assert event.request_id == UUID(detail["request_id"])
 
-    assert (
-        response.headers["X-Request-ID"]
-        == detail["request_id"]
-    )
+    assert response.headers["X-Request-ID"] == detail["request_id"]
 
     return event
 

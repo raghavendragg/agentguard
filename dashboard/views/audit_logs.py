@@ -2,10 +2,8 @@ from uuid import UUID
 
 import pandas as pd
 import streamlit as st
-
 from api_client import APIClient, APIClientError
 from config import AGENTS
-
 
 DISPLAY_COLUMNS = {
     "created_at": "Created At (UTC)",

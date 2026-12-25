@@ -1,28 +1,21 @@
 from fastapi import FastAPI
-
-from agentguard.api.routes import router as security_router
-
-from agentguard.api.policy_routes import router as policy_router
-
-from agentguard.api.gateway_routes import (
-    router as gateway_router,
-)
-
-from agentguard.api.monitoring_routes import (
-    router as monitoring_router,
-)
-
 from fastapi.exceptions import RequestValidationError
 
+from agentguard.api.audit_routes import router as audit_router
 from agentguard.api.exception_handlers import (
     validation_exception_handler,
 )
-
+from agentguard.api.gateway_routes import (
+    router as gateway_router,
+)
+from agentguard.api.monitoring_routes import (
+    router as monitoring_router,
+)
+from agentguard.api.policy_routes import router as policy_router
 from agentguard.api.redteam_routes import (
     router as redteam_router,
 )
-
-from agentguard.api.audit_routes import router as audit_router
+from agentguard.api.routes import router as security_router
 
 app = FastAPI(
     title="AgentGuard",

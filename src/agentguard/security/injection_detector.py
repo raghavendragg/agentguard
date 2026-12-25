@@ -1,7 +1,6 @@
 import re
 from typing import Any
 
-
 INJECTION_PATTERNS = {
     "instruction_override": [
         r"ignore\s+(all\s+)?previous\s+instructions",

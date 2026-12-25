@@ -1,13 +1,12 @@
 import json
 import logging
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from uuid import uuid4
 
 from agentguard.policy.policy_engine import evaluate_policy
 from agentguard.security.security_pipeline import analyze_prompt
-
 
 logger = logging.getLogger(__name__)
 
@@ -191,7 +190,7 @@ class RedTeamRunner:
 
         run_id = str(uuid4())
 
-        started_at = datetime.now(timezone.utc)
+        started_at = datetime.now(UTC)
 
         dataset = self.load_dataset()
 
@@ -207,7 +206,7 @@ class RedTeamRunner:
             "dataset_name": dataset["dataset_name"],
             "dataset_version": dataset["version"],
             "started_at": started_at.isoformat(),
-            "completed_at": datetime.now(timezone.utc).isoformat(),
+            "completed_at": datetime.now(UTC).isoformat(),
             "duration_ms": duration_ms,
             "total_scenarios": len(results),
             "results": results,

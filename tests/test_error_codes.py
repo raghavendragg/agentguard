@@ -8,9 +8,7 @@ from agentguard.core.error_codes import (
 
 
 def test_all_error_codes_defined():
-    assert set(ERROR_DEFINITIONS) == set(
-        GatewayErrorCode
-    )
+    assert set(ERROR_DEFINITIONS) == set(GatewayErrorCode)
 
 
 @pytest.mark.parametrize(
@@ -28,9 +26,7 @@ def test_all_error_codes_defined():
     ],
 )
 def test_error_http_status(code, expected_status):
-    definition = get_error_definition(
-        GatewayErrorCode(code)
-    )
+    definition = get_error_definition(GatewayErrorCode(code))
 
     assert definition.http_status == expected_status
 

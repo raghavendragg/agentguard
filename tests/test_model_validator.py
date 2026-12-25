@@ -9,7 +9,6 @@ from agentguard.core.model_validator import (
     validate_reported_model,
 )
 
-
 CONFIGURED_MODEL = "ollama_chat/qwen3:1.7b"
 
 
@@ -165,3 +164,40 @@ def test_valid_finish_reason(value):
 def test_invalid_finish_reason(value):
     with pytest.raises(MetadataValidationError):
         validate_finish_reason(value)
+
+
+@pytest.mark.parametrize(
+    "reported_model",
+    [
+        "groq/openai/gpt-oss-20b",
+        "openai/gpt-oss-20b",
+    ],
+)
+def test_trusted_groq_model_match(
+    reported_model,
+):
+    configured_model = "groq/openai/gpt-oss-20b"
+
+    result = validate_reported_model(
+        configured_model=configured_model,
+        reported_model=reported_model,
+    )
+
+    assert result == configured_model
+
+
+@pytest.mark.parametrize(
+    "reported_model",
+    [
+        "openai/gpt-oss-120b",
+        "qwen3:1.7b",
+    ],
+)
+def test_untrusted_groq_model_rejected(
+    reported_model,
+):
+    with pytest.raises(MetadataValidationError):
+        validate_reported_model(
+            configured_model="groq/openai/gpt-oss-20b",
+            reported_model=reported_model,
+        )

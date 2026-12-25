@@ -1,12 +1,11 @@
 from logging.config import fileConfig
 
-from alembic import context
 from sqlalchemy import create_engine, pool
 
 from agentguard.audit.models import AuditEvent
 from agentguard.database.base import Base
 from agentguard.database.config import get_database_config
-
+from alembic import context
 
 # Alembic configuration
 config = context.config

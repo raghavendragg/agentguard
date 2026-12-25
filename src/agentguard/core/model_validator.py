@@ -5,7 +5,6 @@ from agentguard.core.metadata_validator import (
     MetadataValidationError,
 )
 
-
 MAX_MODEL_IDENTIFIER_LENGTH = 200
 
 MODEL_IDENTIFIER_PATTERN = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:/-]{0,199}")
@@ -17,6 +16,11 @@ TRUSTED_MODEL_ALIASES = MappingProxyType(
         "ollama_chat/qwen3:1.7b": frozenset(
             {
                 "qwen3:1.7b",
+            }
+        ),
+        "groq/openai/gpt-oss-20b": frozenset(
+            {
+                "openai/gpt-oss-20b",
             }
         ),
     }

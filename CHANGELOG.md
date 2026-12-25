@@ -229,3 +229,72 @@ Cloud deployment is not included in v0.1.0.
 ---
 
 [0.1.0]: https://github.com/raghavendragg/agentguard/releases/tag/v0.1.0
+
+
+## [Unreleased]
+
+### Added
+
+- Neon PostgreSQL cloud database integration.
+- Secure PostgreSQL connectivity with TLS verification.
+- Environment-based database configuration.
+- Groq LLM integration through LiteLLM.
+- GPT OSS 20B demonstration model support.
+- Provider-specific LLM configuration validation.
+- Neon and Groq connectivity verification scripts.
+- Model-aware simulated cost calculation.
+- Regression tests for cloud configuration,
+  model validation and cost calculation.
+
+### Changed
+
+- Extended the existing LLM provider to support
+  both Ollama and Groq.
+- Extended trusted model identifier validation.
+- Enhanced usage monitoring and cost aggregation.
+- Updated dashboard usage and cost presentation.
+- Improved sanitized audit persistence diagnostics.
+- Extended smoke tests for local and cloud modes.
+- Applied Python formatting and type modernization.
+- Updated deployment and limitations documentation.
+
+### Verification
+
+- Cloud functional tests: 6/6 passed.
+- Cloud audit verification: 5/5 passed.
+- Cloud usage and cost verification: 7/7 passed.
+- Cloud smoke tests: 12/12 passed.
+- Cloud dashboard modules: 6/6 verified.
+- Cloud restart persistence: 6/6 passed.
+- Local regression suite: passed.
+- Local smoke tests: 12/12 passed.
+- Local reconciliation: 4/4 passed.
+- Local dashboard modules: 6/6 verified.
+- Local dashboard reconciliation: 3/3 passed.
+- Cloud-local database isolation: 3/3 passed.
+- Independent Neon SQL verification: passed.
+
+### Known Limitations
+
+- Simulated pricing does not represent actual billing.
+- Cloud inference requires external service availability.
+- Intermittent database connectivity failures have
+  been observed during development.
+- Only synthetic demonstration data is permitted.
+- Pattern-based security detection remains limited.
+- Hosted deployment and API access protection
+  remain pending.
+
+### Deployment Status
+
+Local and cloud service integrations have been
+validated with locally hosted FastAPI and Streamlit.
+
+Hosted application deployment and restricted
+stakeholder access are not yet implemented.
+
+The application version remains v0.1.0.
+The proposed cloud release is v0.2.0.
+
+---
+

@@ -4,14 +4,13 @@ from uuid import uuid4
 import pytest
 from pydantic import ValidationError
 
+from agentguard.audit.audit_service import AuditService
 from agentguard.audit.enums import AuditStatus
 from agentguard.audit.exceptions import (
     AuditPersistenceError,
     AuditValidationError,
 )
 from agentguard.audit.schemas import AuditEventCreate
-from agentguard.audit.audit_service import AuditService
-
 
 MODEL = "ollama_chat/qwen3:1.7b"
 
@@ -49,16 +48,12 @@ def mock_session():
 def service(mock_session):
     factory = MagicMock(return_value=mock_session)
 
-    return AuditService(
-        session_factory=factory
-    )
+    return AuditService(session_factory=factory)
 
 
 @pytest.fixture(autouse=True)
 def mock_llm_config():
-    with patch(
-        "agentguard.audit.audit_service.get_llm_config"
-    ) as mock_config:
+    with patch("agentguard.audit.audit_service.get_llm_config") as mock_config:
         mock_config.return_value.model = MODEL
         yield mock_config
 
@@ -217,14 +212,10 @@ def test_record_event_success(
 ):
     event_id = uuid4()
 
-    with patch(
-        "agentguard.audit.audit_service.AuditRepository"
-    ) as mock_repository:
+    with patch("agentguard.audit.audit_service.AuditRepository") as mock_repository:
         repository = mock_repository.return_value
 
-        repository.create_event.return_value.event_id = (
-            event_id
-        )
+        repository.create_event.return_value.event_id = event_id
 
         result = service.record_event(event_data)
 
@@ -241,11 +232,9 @@ def test_record_event_repository_failure(
     mock_session,
     event_data,
 ):
-    with patch(
-        "agentguard.audit.audit_service.AuditRepository"
-    ) as mock_repository:
-        mock_repository.return_value.create_event.side_effect = (
-            RuntimeError("Database operation failed")
+    with patch("agentguard.audit.audit_service.AuditRepository") as mock_repository:
+        mock_repository.return_value.create_event.side_effect = RuntimeError(
+            "Database operation failed"
         )
 
         with pytest.raises(AuditPersistenceError):
@@ -260,23 +249,19 @@ def test_record_event_commit_failure(
     mock_session,
     event_data,
 ):
-    mock_session.commit.side_effect = RuntimeError(
-        "Commit failed"
-    )
+    mock_session.commit.side_effect = RuntimeError("Commit failed")
 
-    with patch(
-        "agentguard.audit.audit_service.AuditRepository"
+    with (
+        patch("agentguard.audit.audit_service.AuditRepository"),
+        pytest.raises(AuditPersistenceError),
     ):
-        with pytest.raises(AuditPersistenceError):
-            service.record_event(event_data)
+        service.record_event(event_data)
 
     mock_session.rollback.assert_called_once()
 
 
 def test_session_factory_failure(event_data):
-    factory = MagicMock(
-        side_effect=RuntimeError("Database unavailable")
-    )
+    factory = MagicMock(side_effect=RuntimeError("Database unavailable"))
 
     service = AuditService(session_factory=factory)
 
@@ -306,11 +291,9 @@ def test_persistence_error_does_not_expose_details(
 ):
     sensitive_message = "demo@example.com"
 
-    with patch(
-        "agentguard.audit.audit_service.AuditRepository"
-    ) as mock_repository:
-        mock_repository.return_value.create_event.side_effect = (
-            RuntimeError(sensitive_message)
+    with patch("agentguard.audit.audit_service.AuditRepository") as mock_repository:
+        mock_repository.return_value.create_event.side_effect = RuntimeError(
+            sensitive_message
         )
 
         with pytest.raises(AuditPersistenceError) as exc:

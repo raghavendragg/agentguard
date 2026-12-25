@@ -1,4 +1,3 @@
-
 from fastapi import APIRouter, HTTPException, Response
 
 from agentguard.api.gateway_schemas import (
@@ -7,7 +6,6 @@ from agentguard.api.gateway_schemas import (
 )
 from agentguard.llm.gateway_exceptions import GatewayError
 from agentguard.llm.gateway_service import GatewayService
-
 
 router = APIRouter(
     prefix="/api/v1/gateway",
@@ -33,9 +31,7 @@ def gateway_chat(
             prompt=request.prompt,
         )
 
-        response.headers["X-Request-ID"] = (
-            result["request_id"]
-        )
+        response.headers["X-Request-ID"] = result["request_id"]
 
         return result
 

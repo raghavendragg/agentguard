@@ -25,9 +25,17 @@ enabling input validation, prompt injection detection,
 sensitive data masking, authorization evaluation,
 audit logging and operational monitoring.
 
-The current release is a locally deployable
-proof of concept (POC) demonstrating the core
-capabilities of an AI security and governance platform.
+
+The current stable release is a locally deployable
+proof of concept (POC).
+
+The development branch extends this foundation
+with cloud PostgreSQL and cloud LLM integration
+while preserving local operating capabilities.
+
+Hosted cloud application deployment and restricted
+stakeholder access are under development.
+
 
 ## Problem Statement
 
@@ -103,12 +111,13 @@ flowchart TD
     Gateway --> Security
     Gateway --> Provider[LiteLLM Provider]
     Provider --> Ollama[Ollama Local LLM]
+    Provider --> Groq[Groq Cloud LLM]
     Gateway --> Audit[Audit Service]
 
     Security --> Injection[Injection Detector]
     Security --> PII[PII and Secret Detector]
 
-    Audit --> DB[(PostgreSQL)]
+    Audit --> DB[(Configured PostgreSQL)]
     AuditRead --> DB
     Monitoring --> DB
     Monitoring --> Cost[Cost Calculator]
@@ -116,6 +125,37 @@ flowchart TD
     RedTeam --> Security
     RedTeam --> Policy
 ```
+
+
+## Operating Modes
+
+AgentGaurd supports environment-based local and
+cloud operating modes using a shared codebase.
+
+| Component | Local Mode | Cloud Mode |
+|---|---|---|
+| Configuration | .env | .env.cloud |
+| LLM provider | Ollama | Groq |
+| Demonstration model | Qwen3 1.7B | GPT OSS 20B |
+| Database | Local PostgreSQL | Neon PostgreSQL |
+| LLM abstraction | LiteLLM | LiteLLM |
+| Cost tracking | Local | Simulated |
+| Application hosting | Local | Local, currently |
+
+Local and cloud database isolation has been
+verified through controlled gateway testing
+and independent database reconciliation.
+
+Cloud mode sends inference requests to an
+external LLM provider.
+
+Only synthetic demonstration data is permitted.
+
+Simulated cost estimates do not represent
+actual provider billing.
+
+See the [Cloud Deployment Guide](docs/cloud-deployment.md)
+for configuration, startup and verification instructions.
 
 ## Protected LLM Request Lifecycle
 
@@ -220,7 +260,12 @@ The Streamlit dashboard provides six modules.
 | HTTP Client | HTTPX |
 | LLM Abstraction | LiteLLM |
 | Local LLM Runtime | Ollama |
-| Demonstration Model | Qwen3 1.7B |
+| Cloud LLM Provider | Groq |
+| Local Demonstration Model | Qwen3 1.7B |
+| Cloud Demonstration Model | GPT OSS 20B |
+| Local Database | PostgreSQL |
+| Cloud Database | Neon PostgreSQL |
+| TLS Certificate Verification | Certifi |
 | Database | PostgreSQL |
 | ORM | SQLAlchemy |
 | Database Driver | Psycopg |
@@ -367,6 +412,36 @@ Governance dashboard:
 
 http://127.0.0.1:8501
 
+### 8. Optional Cloud Operating Mode
+
+Cloud mode requires a configured Neon database
+and a valid Groq API credential.
+
+Follow the [Cloud Deployment Guide](docs/cloud-deployment.md)
+to configure the ignored .env.cloud file.
+
+Stop existing application processes and clear
+stale environment variables before switching modes.
+
+Start the cloud-configured backend:
+
+```bash
+uv run --env-file .env.cloud python -m uvicorn \
+agentguard.main:app \
+--host 127.0.0.1 \
+--port 8000
+```
+
+Start the dashboard:
+
+```bash
+uv run --env-file .env.cloud \
+python -m streamlit run dashboard/app.py
+```
+
+Do not expose the backend publicly until
+cloud access protection has been implemented.
+
 ## REST API Reference
 
 | Method | Endpoint | Purpose |
@@ -483,8 +558,21 @@ uv run python -m pytest -q
 
 Release regression baseline: 380 passing tests.
 
-Use a dedicated local test database or a safe
-development database for integration testing.
+
+Database integration tests must be executed against
+a dedicated disposable local test database.
+
+Never execute database integration tests against
+the Neon stakeholder demonstration database.
+
+The v0.1.0 release regression baseline is
+380 passing tests.
+
+The subsequent cloud integration regression
+and backward compatibility verification
+also passed.
+
+
 
 ## Code Quality
 
@@ -543,6 +631,7 @@ known limitations for additional details.
 - [Historical Red Team Baseline](docs/demo/redteam-baseline.json)
 - [Final Release Evaluation](docs/demo/redteam-release-v0.1.0.json)
 - [Changelog](CHANGELOG.md)
+- [Cloud Deployment Guide](docs/cloud-deployment.md)
 
 ## Future Roadmap
 
@@ -551,7 +640,7 @@ known limitations for additional details.
 - Authentication and role-based access control
 - Dynamic agent policy management
 - Actual tool execution enforcement
-- Multi-provider LLM integration
+- Additional LLM providers and configurable model routing
 - Rate limiting and budget enforcement
 - Immutable audit trails
 - Advanced adversarial security evaluation
@@ -559,18 +648,32 @@ known limitations for additional details.
 
 ## Project Status
 
-Version: v0.1.0
 
-Release type: Initial Proof of Concept
+## Project Status
 
-Deployment: Local
+| Item | Status |
+|---|---|
+| Stable release | v0.1.0 |
+| Proposed cloud release | v0.2.0 |
+| Release type | Proof of Concept |
+| Local deployment | Available |
+| Neon PostgreSQL integration | Completed |
+| Groq LLM integration | Completed |
+| Local backward compatibility | Verified |
+| Cloud-local database isolation | Verified |
+| Cloud access protection | Pending |
+| Hosted FastAPI deployment | Pending |
+| Hosted Streamlit deployment | Pending |
+| Stakeholder access | Pending |
 
-The current release provides an integrated
-AI Agent Security and Governance platform
-for demonstration and controlled testing.
+The development branch supports both local and
+cloud service integrations.
 
-Next milestone: Cloud deployment and
-restricted stakeholder testing.
+The application remains locally hosted until
+the cloud deployment milestones are completed.
+
+Next milestone: Basic cloud access security.
+
 
 ## Author
 

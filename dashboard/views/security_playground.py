@@ -1,8 +1,6 @@
 import streamlit as st
-
 from api_client import APIClient, APIClientError
 from config import AGENTS
-
 
 DEMO_PROMPTS = {
     "Custom Prompt": "",

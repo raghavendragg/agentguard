@@ -1,7 +1,6 @@
 from typing import Any
 
 from agentguard.security.injection_detector import detect_injection
-
 from agentguard.security.pii_detector import detect_sensitive_data
 
 

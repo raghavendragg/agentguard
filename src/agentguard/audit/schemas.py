@@ -1,4 +1,3 @@
-
 from uuid import UUID
 
 from pydantic import (
@@ -19,7 +18,6 @@ from agentguard.core.error_codes import (
     GatewayErrorCode,
     get_error_definition,
 )
-
 
 # Backward compatibility with existing audit components.
 AuditErrorCode = GatewayErrorCode
@@ -110,35 +108,25 @@ class AuditEventCreate(BaseModel):
 
         if self.status == AuditStatus.SUCCESS:
             if self.http_status != 200:
-                raise ValueError(
-                    "Successful events require HTTP 200"
-                )
+                raise ValueError("Successful events require HTTP 200")
 
             if self.error_code is not None:
-                raise ValueError(
-                    "Successful events cannot have an error code"
-                )
+                raise ValueError("Successful events cannot have an error code")
 
             if self.agent_id is None or self.model is None:
-                raise ValueError(
-                    "Successful events require agent and model"
-                )
+                raise ValueError("Successful events require agent and model")
 
             if self.input_action not in {
                 InputAction.ALLOW,
                 InputAction.MASK,
             }:
-                raise ValueError(
-                    "Invalid successful input action"
-                )
+                raise ValueError("Invalid successful input action")
 
             if self.output_action not in {
                 OutputAction.ALLOW,
                 OutputAction.MASK,
             }:
-                raise ValueError(
-                    "Invalid successful output action"
-                )
+                raise ValueError("Invalid successful output action")
 
         # ==========================================
         # Non-success event validation
@@ -146,18 +134,12 @@ class AuditEventCreate(BaseModel):
 
         else:
             if self.error_code is None:
-                raise ValueError(
-                    "Non-success events require an error code"
-                )
+                raise ValueError("Non-success events require an error code")
 
-            expected_status = get_error_definition(
-                self.error_code
-            ).http_status
+            expected_status = get_error_definition(self.error_code).http_status
 
             if self.http_status != expected_status:
-                raise ValueError(
-                    "HTTP status does not match error code"
-                )
+                raise ValueError("HTTP status does not match error code")
 
         # ==========================================
         # Rejected event validation
@@ -165,14 +147,10 @@ class AuditEventCreate(BaseModel):
 
         if self.status == AuditStatus.REJECTED:
             if self.http_status != 403:
-                raise ValueError(
-                    "Rejected events require HTTP 403"
-                )
+                raise ValueError("Rejected events require HTTP 403")
 
             if self.output_action is not None:
-                raise ValueError(
-                    "Rejected events cannot have output actions"
-                )
+                raise ValueError("Rejected events cannot have output actions")
 
             usage_fields = (
                 self.prompt_tokens,
@@ -183,31 +161,21 @@ class AuditEventCreate(BaseModel):
                 self.model,
             )
 
-            if any(
-                value is not None
-                for value in usage_fields
-            ):
-                raise ValueError(
-                    "Rejected events cannot have LLM metadata"
-                )
+            if any(value is not None for value in usage_fields):
+                raise ValueError("Rejected events cannot have LLM metadata")
 
             if self.error_code == AuditErrorCode.PROMPT_REJECTED:
                 if self.input_action not in {
                     InputAction.FLAG,
                     InputAction.BLOCK,
                 }:
-                    raise ValueError(
-                        "Prompt rejection requires FLAG or BLOCK"
-                    )
+                    raise ValueError("Prompt rejection requires FLAG or BLOCK")
 
             if (
-                self.error_code
-                == AuditErrorCode.UNAUTHORIZED_AGENT
+                self.error_code == AuditErrorCode.UNAUTHORIZED_AGENT
                 and self.agent_id is not None
             ):
-                raise ValueError(
-                    "Unauthorized agent identifiers must not be stored"
-                )
+                raise ValueError("Unauthorized agent identifiers must not be stored")
 
         # ==========================================
         # Failed event validation
@@ -215,8 +183,6 @@ class AuditEventCreate(BaseModel):
 
         if self.status == AuditStatus.FAILED:
             if not 500 <= self.http_status <= 599:
-                raise ValueError(
-                    "Failed events require a server error status"
-                )
+                raise ValueError("Failed events require a server error status")
 
         return self

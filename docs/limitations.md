@@ -26,16 +26,16 @@ AI applications.
 | Agent Identity | Agent IDs are supplied by the caller |
 | Authorization | Static policy evaluation |
 | Tool Execution | Actual tool calls are not intercepted |
-| LLM Integration | Local model used for the demonstration |
+| LLM Integration | Ollama and Groq supported; additional providers and models are not validated |
 | Conversation Context | Single-request gateway interaction |
 | Audit Logging | Metadata persistence, not immutable audit storage |
 | Audit Coverage | Primarily protected gateway requests |
-| Cost Monitoring | Local or simulated pricing |
+| Cost Monitoring | Local or simulated model-aware pricing; no actual billing integration |
 | Usage Limits | No rate limiting or budget enforcement |
 | Red Teaming | Fixed baseline evaluation dataset |
 | Evaluation History | No persistent red team run history |
-| Dashboard | Intended for trusted local access |
-| Deployment | Local development environment |
+| Dashboard | Intended for trusted access; hosted access controls pending |
+| Deployment | Locally hosted application with optional cloud service integration |
 | Multi-Tenancy | Not implemented |
 | Availability | No high-availability architecture |
 
@@ -222,3 +222,99 @@ security control for production AI systems.
 
 - [Historical baseline](demo/redteam-baseline.json)
 - [Final release evaluation](demo/redteam-release-v0.1.0.json)
+
+
+---
+
+## Cloud Integration Limitations
+
+The development branch extends the v0.1.0 POC
+with Neon PostgreSQL and Groq LLM integration.
+
+### External Service Dependencies
+
+Cloud mode depends on:
+
+- Internet connectivity.
+- Neon PostgreSQL availability.
+- Groq inference service availability.
+- Valid service credentials.
+- Available service quotas.
+
+Free-tier services may impose usage restrictions,
+compute suspension, rate limits and availability
+limitations.
+
+No service availability guarantee is provided.
+
+### External Inference and Privacy
+
+Cloud inference requests are processed by Groq.
+
+Pattern-based masking cannot guarantee that all
+sensitive information is removed before inference.
+
+Only synthetic demonstration data is permitted.
+
+External provider privacy, retention and logging
+requirements must be independently reviewed before
+any production use.
+
+### Cost Estimation
+
+Cloud cost reporting uses illustrative token rates.
+
+Only the configured supported Groq model is priced.
+
+Historical Ollama records are excluded from
+simulated priced token totals.
+
+Unpriced models reporting zero modeled cost must
+not be interpreted as free inference.
+
+Actual provider billing, infrastructure charges
+and budget enforcement are not implemented.
+
+### Environment Isolation
+
+Local and cloud database isolation has been
+verified through controlled testing.
+
+However:
+
+- Environment selection is configuration-based.
+- Stale shell variables may override configuration.
+- The cloud database is shared by demonstration users.
+- Per-user and tenant-level isolation are not implemented.
+- Migration and runtime operations share a database role.
+
+### Operational Observations
+
+Intermittent Neon connectivity failures were
+observed during development.
+
+An initial cloud audit persistence failure
+was also observed.
+
+Subsequent connectivity, persistence and
+regression verification passed.
+
+The exact root causes of these failures remain
+unconfirmed.
+
+An initial monitoring snapshot mismatch was
+resolved through controlled environment
+validation and fresh reconciliation.
+
+### Deployment Restrictions
+
+FastAPI and Streamlit currently run locally.
+
+Hosted deployment and API access protection
+remain pending.
+
+The backend must not be exposed publicly
+before basic access controls are implemented.
+
+AgentGaurd remains a controlled proof of concept,
+not a production-grade security boundary.

@@ -15,7 +15,6 @@ from agentguard.core.metadata_validator import (
     validate_risk_score,
 )
 
-
 # ==========================================
 # Count validation: 12 tests
 # ==========================================
