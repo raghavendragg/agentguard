@@ -1,4 +1,3 @@
-
 # AgentGaurd Cloud Deployment
 
 ## 1. Objective
@@ -92,21 +91,18 @@ in the release limitations.
 
 ## 8. Implementation Tracker
 
-
-## 8. Implementation Tracker
-
 - [x] 13.1 Cloud deployment preparation
 - [x] 13.2 Cloud PostgreSQL setup
-- [ ] 13.3 Cloud LLM integration
+- [x] 13.3 Cloud LLM integration
   - [x] Cloud LLM provider setup and connectivity
   - [x] Groq model and LiteLLM verification
   - [x] Multi-provider implementation
   - [x] Provider-aware cost monitoring
   - [x] Cloud end-to-end verification
   - [x] Local backward compatibility
-  - [ ] Documentation and Git commit
-- [ ] 13.4 Basic cloud access security
-- [ ] 13.5 FastAPI deployment
+  - [x] Documentation and Git commit
+- [x] 13.4 Basic cloud access security
+- [x] 13.5 FastAPI deployment and runtime verification (documentation closure in progress)
 - [ ] 13.6 Streamlit Cloud deployment
 - [ ] 13.7 End-to-end cloud verification
 - [ ] 13.8 Stakeholder access and feedback
@@ -117,13 +113,10 @@ in the release limitations.
 | Component | URL |
 |---|---|
 | Streamlit Dashboard | Pending deployment |
-| FastAPI Backend | Pending deployment |
+| FastAPI Backend | https://agentguard-api-u5yw.onrender.com |
 
 Database connection strings and API keys must
 never be included in this document.
-
-## 10. Deployment Status
-
 
 ## 10. Deployment Status
 
@@ -135,14 +128,13 @@ AgentGaurd supports two operating modes:
 - Local PostgreSQL with Ollama inference.
 - Neon PostgreSQL with Groq inference.
 
-FastAPI and Streamlit continue to run locally.
-
-Hosted application deployment, API access protection
-and restricted stakeholder access remain pending.
+FastAPI is hosted on Render with basic API access protection. Local operation remains supported. Hosted Streamlit and restricted stakeholder access remain pending.
 
 The proposed cloud release version is v0.2.0.
 The current application version remains v0.1.0.
 
+
+The following milestone sections retain historical configuration and observations from their respective implementation stages. Later milestones supersede earlier pending-status statements.
 
 ## 13.2 – Cloud PostgreSQL Setup
 
@@ -276,8 +268,7 @@ The existing LiteLLM provider will be extended to support cloud inference while 
 
 ## 13.3 – Cloud LLM Integration
 
-**Status:** Implementation and validation completed;
-documentation and Git commit pending.
+**Status:** Completed.
 
 ### Objective
 
@@ -704,4 +695,110 @@ Remote dashboard-to-backend communication must use HTTPS. Plain HTTP is permitte
 
 The `.env`, `.env.cloud` and `.streamlit/secrets.toml` files must not be committed to Git.
 
-Cloud hosting verification, public HTTPS validation and stakeholder access testing remain pending.
+Render hosting and public HTTPS validation passed. Stakeholder access testing remains pending.
+
+## 13.5 – Render FastAPI Deployment
+
+**Status:** Hosted runtime verified on 25 December 2026; documentation closure in progress.
+
+| Setting | Value |
+|---|---|
+| Service | agentguard-api |
+| Runtime | Native Python, free tier |
+| Branch | feature/cloud-deployment |
+| Deployed commit | d6d329d |
+| Python / uv | 3.12.10 / 0.6.14 |
+| Health check | /health |
+| Auto-deploy | Off |
+| Workers | 1 |
+
+Build command:
+
+```bash
+uv sync --locked --no-dev
+```
+
+Start command:
+
+```bash
+uv run --locked --no-dev python -m uvicorn agentguard.main:app --host 0.0.0.0 --port "$PORT" --workers 1
+```
+
+### Environment settings
+
+Set the following non-secret variables in Render:
+
+```dotenv
+PYTHON_VERSION=3.12.10
+UV_VERSION=0.6.14
+APP_ENV=cloud
+DB_SCHEMA=agentguard_audit
+DB_POOL_SIZE=2
+DB_MAX_OVERFLOW=1
+DB_POOL_TIMEOUT=30
+DB_POOL_RECYCLE=300
+DB_CONNECT_TIMEOUT=15
+DB_ECHO=false
+LLM_PROVIDER=groq
+LLM_MODEL=groq/openai/gpt-oss-20b
+LLM_TEMPERATURE=0.2
+LLM_MAX_TOKENS=1024
+LLM_TIMEOUT=60
+LLM_REASONING_EFFORT=low
+COST_MODE=simulated
+COST_CURRENCY=USD
+COST_INPUT_PRICE_PER_MILLION=0.50
+COST_OUTPUT_PRICE_PER_MILLION=1.50
+API_AUTH_ENABLED=true
+API_MAX_BODY_BYTES=16384
+API_DOCS_ENABLED=false
+GATEWAY_RATE_LIMIT_ENABLED=true
+GATEWAY_RATE_LIMIT_REQUESTS=5
+GATEWAY_RATE_LIMIT_WINDOW_SECONDS=60
+```
+
+Supply DATABASE_URL, GROQ_API_KEY and AGENTGUARD_API_KEY separately as secret environment variables. Do not commit their values. Use the existing direct Neon connection; the application enforces TLS verify-full. Render supplies PORT. Dashboard-specific settings are not required on the backend.
+
+### Hosted verification
+
+| Verification | Result |
+|---|---|
+| Authentication recovery | 7/7 |
+| Hosted security regression | 14/14 |
+| Hosted endpoint diagnostics | 7/7 |
+| Independent Neon diagnostics | 11/11 |
+| Functional baseline | 5/5 |
+| Gateway functional tests | 4/4 |
+| Functional audit reconciliation | 12/12 |
+| Remote smoke test | 12/12 |
+| Remote smoke reconciliation | 15/15 |
+| Consolidated evidence generation | 4/4 |
+| Red-team evaluation | 22/25 (88%); 3 findings, 0 execution errors |
+
+The remote smoke test completed in 4.67 seconds. At the recorded snapshot, monitoring reported 23 gateway requests, 2,654 tokens and USD 0.002554 rounded simulated cost. Independent reconciliation confirmed exact cost equality. These are historical test metrics, not live statistics or actual billing.
+
+Evidence: [render-verification.json](demo/render-verification.json). Historical security counts are operator-confirmed. The report is consolidated from local test evidence, not an independent certification.
+
+### Operational recovery
+
+- Startup initially failed because the required API key was missing or empty at runtime. Correcting configuration and redeploying restored authentication. Historical unauthenticated exposure cannot be ruled out by subsequent checks.
+- Hosted monitoring initially returned HTTP 500; subsequent endpoint and database diagnostics passed. The original cause was not established.
+- Local Neon DNS resolution failed again after restoring automatic DNS. A working resolver restored connectivity. Do not disable TLS or hardcode IP addresses. Local DNS recovery does not establish hosted network behavior.
+- Missing temporary reconciliation evidence was recovered using read-only checks. Decimal-format differences in evidence validation were addressed using exact numerical comparison.
+- Render logs were reviewed by the operator. Free-tier cold starts and quotas remain applicable.
+
+### Remote smoke test
+
+From the repository root, use a clean shell without stale exported configuration, a valid ignored `.env.cloud`, and the matching dashboard key. Wait at least 65 seconds after recent gateway tests and allow the backend to wake using the public health endpoint.
+
+```bash
+curl --fail --max-time 120 https://agentguard-api-u5yw.onrender.com/health
+DASHBOARD_API_BASE_URL=https://agentguard-api-u5yw.onrender.com \
+  uv run --locked --no-dev --env-file .env.cloud python scripts/demo_smoke_test.py
+```
+
+The smoke test makes gateway requests and adds audit records. Do not rerun blindly after ambiguous failures. Capture before/after monitoring and independent Neon snapshots when reconciling usage. Never run destructive integration tests against the demo database.
+
+### Next milestone
+
+13.6 – Deploy the Streamlit dashboard with restricted access and server-side backend credentials. No stakeholder access is claimed at this stage.

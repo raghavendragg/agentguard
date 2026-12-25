@@ -1,4 +1,3 @@
-
 # AgentGaurd
 
 ### AI Agent Security and Governance Platform
@@ -33,8 +32,8 @@ The development branch extends this foundation
 with cloud PostgreSQL and cloud LLM integration
 while preserving local operating capabilities.
 
-Hosted cloud application deployment and restricted
-stakeholder access are under development.
+The FastAPI backend is deployed on Render and verified.
+Hosted Streamlit and restricted stakeholder access remain pending.
 
 
 ## Problem Statement
@@ -140,7 +139,7 @@ cloud operating modes using a shared codebase.
 | Database | Local PostgreSQL | Neon PostgreSQL |
 | LLM abstraction | LiteLLM | LiteLLM |
 | Cost tracking | Local | Simulated |
-| Application hosting | Local | Local, currently |
+| Application hosting | Local | Render backend; dashboard local or pending hosted deployment |
 
 Local and cloud database isolation has been
 verified through controlled gateway testing
@@ -299,6 +298,7 @@ agentguard/
 │       └── red_teaming.py
 ├── src/
 │   └── agentguard/
+│       ├── access/
 │       ├── api/
 │       ├── audit/
 │       ├── core/
@@ -439,8 +439,7 @@ uv run --env-file .env.cloud \
 python -m streamlit run dashboard/app.py
 ```
 
-Do not expose the backend publicly until
-cloud access protection has been implemented.
+Cloud mode requires shared API-key authentication. For the hosted backend, see the cloud deployment guide. The local cloud-mode dashboard must use the matching dashboard API key.
 
 ## REST API Reference
 
@@ -460,8 +459,7 @@ cloud access protection has been implemented.
 | GET | /api/v1/redteam/dataset | Evaluation dataset metadata |
 | POST | /api/v1/redteam/run | Execute security evaluation |
 
-Interactive API documentation is available
-through FastAPI Swagger UI.
+Interactive API documentation is available in default local mode only. Cloud mode disables Swagger, ReDoc and OpenAPI. The examples below target default local mode.
 
 ## Example: Protected LLM Request
 
@@ -598,8 +596,7 @@ uv run ruff format --check dashboard src tests alembic
 - API errors are designed to avoid exposing
   internal exception details.
 
-The current implementation is intended for a
-trusted local demonstration environment.
+The current implementation is intended for trusted local development and controlled cloud demonstrations using synthetic data.
 
 It is not a production-grade security boundary.
 
@@ -632,22 +629,20 @@ known limitations for additional details.
 - [Final Release Evaluation](docs/demo/redteam-release-v0.1.0.json)
 - [Changelog](CHANGELOG.md)
 - [Cloud Deployment Guide](docs/cloud-deployment.md)
+- [Render Verification Evidence](docs/demo/render-verification.json)
 
 ## Future Roadmap
 
 - Semantic prompt injection detection
 - Context-aware sensitive data detection
-- Authentication and role-based access control
+- Individual identity and role-based access control
 - Dynamic agent policy management
 - Actual tool execution enforcement
 - Additional LLM providers and configurable model routing
-- Rate limiting and budget enforcement
+- Distributed rate limiting and budget enforcement
 - Immutable audit trails
 - Advanced adversarial security evaluation
 - Containerized and cloud deployment
-
-## Project Status
-
 
 ## Project Status
 
@@ -661,18 +656,19 @@ known limitations for additional details.
 | Groq LLM integration | Completed |
 | Local backward compatibility | Verified |
 | Cloud-local database isolation | Verified |
-| Cloud access protection | Pending |
-| Hosted FastAPI deployment | Pending |
+| Cloud access protection | Implemented and verified |
+| Hosted FastAPI deployment | Deployed and verified |
 | Hosted Streamlit deployment | Pending |
 | Stakeholder access | Pending |
 
 The development branch supports both local and
 cloud service integrations.
 
-The application remains locally hosted until
-the cloud deployment milestones are completed.
+Hosted backend: https://agentguard-api-u5yw.onrender.com
 
-Next milestone: Basic cloud access security.
+Only GET `/health` is public; other endpoints require authentication.
+
+Next milestone: Streamlit Community Cloud deployment (13.6), after documentation closure.
 
 
 ## Author
@@ -715,4 +711,22 @@ AgentGaurd supports local development and cloud-oriented deployment using a comm
 
 These controls provide a basic security boundary suitable for a controlled proof-of-concept demonstration. They are not intended to replace enterprise identity management, distributed rate limiting or production security infrastructure.
 
-Cloud hosting and stakeholder access are planned for subsequent deployment milestones.
+Render backend hosting is verified; hosted dashboard and stakeholder access remain pending.
+
+## Hosted Backend Verification
+
+| Verification | Result |
+|---|---|
+| Authentication recovery | 7/7 |
+| Hosted security regression | 14/14 |
+| Hosted endpoint diagnostics | 7/7 |
+| Independent Neon diagnostics | 11/11 |
+| Functional baseline | 5/5 |
+| Gateway functional tests | 4/4 |
+| Functional audit reconciliation | 12/12 |
+| Remote smoke test | 12/12 |
+| Remote smoke reconciliation | 15/15 |
+| Consolidated evidence generation | 4/4 |
+| Red-team evaluation | 22/25 (88%); 3 findings, 0 execution errors |
+
+See [consolidated evidence](docs/demo/render-verification.json). Results are operator-reported POC checks, not production certification.

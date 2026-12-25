@@ -1,10 +1,141 @@
-
 # Changelog
 
 All notable changes to AgentGaurd are documented
 in this file.
 
 This project follows Semantic Versioning.
+
+## [Unreleased]
+
+### Added
+
+- Neon PostgreSQL cloud database integration.
+- Secure PostgreSQL connectivity with TLS verification.
+- Environment-based database configuration.
+- Groq LLM integration through LiteLLM.
+- GPT OSS 20B demonstration model support.
+- Provider-specific LLM configuration validation.
+- Neon and Groq connectivity verification scripts.
+- Model-aware simulated cost calculation.
+- Regression tests for cloud configuration,
+  model validation and cost calculation.
+
+### Changed
+
+- Extended the existing LLM provider to support
+  both Ollama and Groq.
+- Extended trusted model identifier validation.
+- Enhanced usage monitoring and cost aggregation.
+- Updated dashboard usage and cost presentation.
+- Improved sanitized audit persistence diagnostics.
+- Extended smoke tests for local and cloud modes.
+- Applied Python formatting and type modernization.
+- Updated deployment and limitations documentation.
+
+### Verification
+
+- Cloud functional tests: 6/6 passed.
+- Cloud audit verification: 5/5 passed.
+- Cloud usage and cost verification: 7/7 passed.
+- Cloud smoke tests: 12/12 passed.
+- Cloud dashboard modules: 6/6 verified.
+- Cloud restart persistence: 6/6 passed.
+- Local regression suite: passed.
+- Local smoke tests: 12/12 passed.
+- Local reconciliation: 4/4 passed.
+- Local dashboard modules: 6/6 verified.
+- Local dashboard reconciliation: 3/3 passed.
+- Cloud-local database isolation: 3/3 passed.
+- Independent Neon SQL verification: passed.
+
+### Known Limitations
+
+- Simulated pricing does not represent actual billing.
+- Cloud inference requires external service availability.
+- Intermittent database connectivity failures have
+  been observed during development.
+- Only synthetic demonstration data is permitted.
+- Pattern-based security detection remains limited.
+- Hosted dashboard deployment and restricted stakeholder access remain pending.
+
+### Deployment Status
+
+Local and cloud service integrations have been
+validated with locally hosted FastAPI and Streamlit.
+
+Render FastAPI deployment and basic API access protection are verified. Hosted Streamlit and restricted stakeholder access remain pending.
+
+The application version remains v0.1.0.
+The proposed cloud release is v0.2.0.
+
+---
+
+### Added
+
+- Environment-aware API security configuration for local and cloud deployment.
+- Shared API key authentication middleware.
+- Request body size validation for declared and streamed request bodies.
+- In-memory sliding-window gateway rate limiter.
+- Groq output token ceiling validation.
+- Server-side dashboard API authentication.
+- Authenticated cloud smoke-test execution.
+- Automated tests for authentication, rate limiting, request protection, dashboard integration and endpoint restrictions.
+
+### Changed
+
+- Introduced an application factory for environment-specific FastAPI configuration.
+- Disabled Swagger, ReDoc and OpenAPI endpoints in cloud mode.
+- Preserved unauthenticated local development workflows.
+- Improved dashboard handling of authentication, request size and rate-limit errors.
+- Updated environment configuration examples.
+
+### Security
+
+- Restricted unauthenticated cloud access to the public health endpoint.
+- Implemented constant-time API key comparison.
+- Prevented automatic redirects in authenticated dashboard API requests.
+- Verified Neon client-side TLS and certificate validation.
+- Verified credential exclusion from tracked and non-ignored project files.
+
+### Verification
+
+- Combined targeted regression suite: 102 tests passed.
+- Live cloud endpoint restrictions: 41/41 checks passed.
+- Cloud security verification: 40/40 checks passed.
+- Authenticated cloud smoke test: 12/12 scenarios passed.
+- Local backward compatibility smoke test: 12/12 scenarios passed.
+- Local dashboard verification: 6/6 modules passed.
+- Cloud restoration verification: 11/11 checks passed.
+- Independent Neon isolation verification: 5/5 checks passed.
+- DNS connectivity recovery: 5/5 checks passed.
+
+Local and cloud environment compatibility was verified without changing the cloud monitoring baseline during backward compatibility testing.
+
+### Hosted Backend Deployment (13.5)
+
+- Deployed FastAPI to Render using native Python, locked uv dependencies and a single Uvicorn worker.
+- Configured HTTPS, public health checks and secret environment variables.
+- Verified hosted authentication, request limits, disabled documentation, Neon audit persistence and Groq inference.
+- Preserved local operation; no application version bump or new database migration for this deployment.
+- Added consolidated Render verification evidence and deployment documentation.
+
+| Verification | Result |
+|---|---|
+| Authentication recovery | 7/7 |
+| Hosted security regression | 14/14 |
+| Hosted endpoint diagnostics | 7/7 |
+| Independent Neon diagnostics | 11/11 |
+| Functional baseline | 5/5 |
+| Gateway functional tests | 4/4 |
+| Functional audit reconciliation | 12/12 |
+| Remote smoke test | 12/12 |
+| Remote smoke reconciliation | 15/15 |
+| Consolidated evidence generation | 4/4 |
+| Red-team evaluation | 22/25 (88%); 3 findings, 0 execution errors |
+
+Remote smoke duration: 4.67 seconds. Three red-team findings remain. Simulated pricing is not actual billing. Hosted Streamlit deployment is next; the proposed v0.2.0 release is not yet published.
+
+---
 
 ## [0.1.0] - Initial POC Release
 
@@ -231,110 +362,3 @@ Cloud deployment is not included in v0.1.0.
 [0.1.0]: https://github.com/raghavendragg/agentguard/releases/tag/v0.1.0
 
 
-## [Unreleased]
-
-### Added
-
-- Neon PostgreSQL cloud database integration.
-- Secure PostgreSQL connectivity with TLS verification.
-- Environment-based database configuration.
-- Groq LLM integration through LiteLLM.
-- GPT OSS 20B demonstration model support.
-- Provider-specific LLM configuration validation.
-- Neon and Groq connectivity verification scripts.
-- Model-aware simulated cost calculation.
-- Regression tests for cloud configuration,
-  model validation and cost calculation.
-
-### Changed
-
-- Extended the existing LLM provider to support
-  both Ollama and Groq.
-- Extended trusted model identifier validation.
-- Enhanced usage monitoring and cost aggregation.
-- Updated dashboard usage and cost presentation.
-- Improved sanitized audit persistence diagnostics.
-- Extended smoke tests for local and cloud modes.
-- Applied Python formatting and type modernization.
-- Updated deployment and limitations documentation.
-
-### Verification
-
-- Cloud functional tests: 6/6 passed.
-- Cloud audit verification: 5/5 passed.
-- Cloud usage and cost verification: 7/7 passed.
-- Cloud smoke tests: 12/12 passed.
-- Cloud dashboard modules: 6/6 verified.
-- Cloud restart persistence: 6/6 passed.
-- Local regression suite: passed.
-- Local smoke tests: 12/12 passed.
-- Local reconciliation: 4/4 passed.
-- Local dashboard modules: 6/6 verified.
-- Local dashboard reconciliation: 3/3 passed.
-- Cloud-local database isolation: 3/3 passed.
-- Independent Neon SQL verification: passed.
-
-### Known Limitations
-
-- Simulated pricing does not represent actual billing.
-- Cloud inference requires external service availability.
-- Intermittent database connectivity failures have
-  been observed during development.
-- Only synthetic demonstration data is permitted.
-- Pattern-based security detection remains limited.
-- Hosted deployment and API access protection
-  remain pending.
-
-### Deployment Status
-
-Local and cloud service integrations have been
-validated with locally hosted FastAPI and Streamlit.
-
-Hosted application deployment and restricted
-stakeholder access are not yet implemented.
-
-The application version remains v0.1.0.
-The proposed cloud release is v0.2.0.
-
----
-
-### Added
-
-- Environment-aware API security configuration for local and cloud deployment.
-- Shared API key authentication middleware.
-- Request body size validation for declared and streamed request bodies.
-- In-memory sliding-window gateway rate limiter.
-- Groq output token ceiling validation.
-- Server-side dashboard API authentication.
-- Authenticated cloud smoke-test execution.
-- Automated tests for authentication, rate limiting, request protection, dashboard integration and endpoint restrictions.
-
-### Changed
-
-- Introduced an application factory for environment-specific FastAPI configuration.
-- Disabled Swagger, ReDoc and OpenAPI endpoints in cloud mode.
-- Preserved unauthenticated local development workflows.
-- Improved dashboard handling of authentication, request size and rate-limit errors.
-- Updated environment configuration examples.
-
-### Security
-
-- Restricted unauthenticated cloud access to the public health endpoint.
-- Implemented constant-time API key comparison.
-- Prevented automatic redirects in authenticated dashboard API requests.
-- Verified Neon client-side TLS and certificate validation.
-- Verified credential exclusion from tracked and non-ignored project files.
-
-### Verification
-
-- Combined targeted regression suite: 102 tests passed.
-- Live cloud endpoint restrictions: 41/41 checks passed.
-- Cloud security verification: 40/40 checks passed.
-- Authenticated cloud smoke test: 12/12 scenarios passed.
-- Local backward compatibility smoke test: 12/12 scenarios passed.
-- Local dashboard verification: 6/6 modules passed.
-- Cloud restoration verification: 11/11 checks passed.
-- Independent Neon isolation verification: 5/5 checks passed.
-- DNS connectivity recovery: 5/5 checks passed.
-
-Local and cloud environment compatibility was verified without changing the cloud monitoring baseline during backward compatibility testing.

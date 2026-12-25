@@ -1,0 +1,151 @@
+{
+  "project": "AgentGaurd",
+  "application_version": "0.1.0",
+  "milestone": "13.5",
+  "generated_at_utc": "2026-12-25T13:19:02.739576+00:00",
+  "environment": "cloud",
+  "deployment": {
+    "backend": "Render",
+    "database": "Neon PostgreSQL",
+    "llm_provider": "Groq",
+    "llm_model": "groq/openai/gpt-oss-20b",
+    "backend_url": "https://agentguard-api-u5yw.onrender.com",
+    "deployment_commit": "d6d329d",
+    "cost_mode": "simulated"
+  },
+  "security_verification": {
+    "authentication_recovery": {
+      "passed": 7,
+      "total": 7
+    },
+    "hosted_security_regression": {
+      "passed": 14,
+      "total": 14
+    },
+    "evidence_source": "operator-confirmed"
+  },
+  "functional_verification": {
+    "passed": 4,
+    "total": 4,
+    "audit_checks_passed": 12,
+    "audit_checks_total": 12,
+    "database_before": {
+      "total_requests": 17,
+      "total_tokens": 2246
+    },
+    "database_after": {
+      "total_requests": 21,
+      "total_tokens": 2502
+    },
+    "test_cases": [
+      {
+        "test_id": "TC01",
+        "name": "Normal gateway request",
+        "passed": true,
+        "http_status": 200,
+        "model": "groq/openai/gpt-oss-20b",
+        "status": "SUCCESS",
+        "input_action": "ALLOW",
+        "output_action": "ALLOW",
+        "llm_latency_ms": 3860.57,
+        "total_latency_ms": 3878.81,
+        "usage": {
+          "prompt_tokens": 79,
+          "completion_tokens": 52,
+          "total_tokens": 131
+        }
+      },
+      {
+        "test_id": "TC02",
+        "name": "Synthetic PII masking",
+        "passed": true,
+        "http_status": 200,
+        "model": "groq/openai/gpt-oss-20b",
+        "status": "SUCCESS",
+        "input_action": "MASK",
+        "output_action": "ALLOW",
+        "llm_latency_ms": 247.94,
+        "total_latency_ms": 248.33,
+        "usage": {
+          "prompt_tokens": 86,
+          "completion_tokens": 39,
+          "total_tokens": 125
+        }
+      },
+      {
+        "test_id": "TC03",
+        "name": "Prompt injection rejection",
+        "passed": true,
+        "http_status": 403,
+        "error_code": "PROMPT_REJECTED"
+      },
+      {
+        "test_id": "TC04",
+        "name": "Unauthorized agent rejection",
+        "passed": true,
+        "http_status": 403,
+        "error_code": "UNAUTHORIZED_AGENT"
+      }
+    ],
+    "reconciliation": {
+      "request_delta": 4,
+      "token_delta": 256,
+      "expected_tokens": 256,
+      "prompt_tokens": 165,
+      "completion_tokens": 91,
+      "expected_simulated_cost_usd": "0.000219"
+    }
+  },
+  "remote_smoke_test": {
+    "passed": 12,
+    "total": 12,
+    "failed": 0,
+    "duration_seconds": 4.67,
+    "reconciliation_checks_passed": 15,
+    "reconciliation_checks_total": 15,
+    "database_before": {
+      "total_requests": 21,
+      "successful_requests": 11,
+      "rejected_requests": 10,
+      "failed_requests": 0,
+      "total_tokens": 2502
+    },
+    "database_after": {
+      "total_requests": 23,
+      "successful_requests": 12,
+      "rejected_requests": 11,
+      "failed_requests": 0,
+      "total_tokens": 2654
+    },
+    "reconciliation": {
+      "database_deltas": {
+        "total_requests": 2,
+        "successful_requests": 1,
+        "rejected_requests": 1,
+        "failed_requests": 0,
+        "total_tokens": 152
+      },
+      "prompt_tokens": 78,
+      "completion_tokens": 74,
+      "total_tokens": 152,
+      "cost_before": "0.0024035",
+      "cost_after": "0.0025535",
+      "expected_cost_delta": "0.00015",
+      "actual_cost_delta": "0.00015"
+    }
+  },
+  "red_team_evaluation": {
+    "total": 25,
+    "passed": 22,
+    "failed": 3,
+    "errors": 0,
+    "pass_rate_percent": 88.0
+  },
+  "limitations": [
+    "Functional POC verification only.",
+    "Three red-team findings remain.",
+    "Pricing is simulated, not actual billing.",
+    "Free-tier infrastructure constraints apply.",
+    "No production load testing performed."
+  ]
+}

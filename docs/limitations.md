@@ -1,4 +1,3 @@
-
 # Known Limitations and Future Roadmap
 
 ## 1. Release Scope
@@ -31,11 +30,11 @@ AI applications.
 | Audit Logging | Metadata persistence, not immutable audit storage |
 | Audit Coverage | Primarily protected gateway requests |
 | Cost Monitoring | Local or simulated model-aware pricing; no actual billing integration |
-| Usage Limits | No rate limiting or budget enforcement |
+| Usage Limits | Process-local gateway rate limiting in cloud mode; no monetary budget enforcement |
 | Red Teaming | Fixed baseline evaluation dataset |
 | Evaluation History | No persistent red team run history |
 | Dashboard | Intended for trusted access; hosted access controls pending |
-| Deployment | Locally hosted application with optional cloud service integration |
+| Deployment | Local mode and hosted Render backend; hosted dashboard pending |
 | Multi-Tenancy | Not implemented |
 | Availability | No high-availability architecture |
 
@@ -101,11 +100,11 @@ does not represent actual provider billing.
 
 ### Phase 1 - Security Hardening
 
-- API authentication
+- Individual identity authentication
 - Role-based access control
 - Trusted agent identity
 - Secure secrets management
-- Rate limiting
+- Distributed rate limiting
 - Expanded security test coverage
 
 ### Phase 2 - Advanced Security Detection
@@ -308,13 +307,7 @@ validation and fresh reconciliation.
 
 ### Deployment Restrictions
 
-FastAPI and Streamlit currently run locally.
-
-Hosted deployment and API access protection
-remain pending.
-
-The backend must not be exposed publicly
-before basic access controls are implemented.
+FastAPI is hosted on Render with basic shared-key access protection. Streamlit hosting and restricted stakeholder access remain pending. Local operation remains supported. Only GET `/health` is public by design; the shared key must remain server-side.
 
 AgentGaurd remains a controlled proof of concept,
 not a production-grade security boundary.
@@ -336,7 +329,7 @@ The current AgentGaurd implementation provides basic access protection for a con
 | Data isolation | Local and cloud databases are separated, but cloud stakeholder sessions share the demonstration environment. |
 | Secret management | Environment-based credentials without automated rotation. |
 | Database permissions | Shared migration and runtime database role for the POC. |
-| Network protection | Public HTTPS hosting verification remains pending. |
+| Network protection | Public HTTPS backend verified; no private network or production perimeter assurance. |
 
 Only synthetic or non-sensitive demonstration data should be used. Cloud inference requests are processed by a third-party LLM provider.
 
@@ -382,3 +375,13 @@ The exact reason for the original DNS refusal remains unknown.
 - Do not expose the database connection URL or credentials in diagnostic output.
 - Preserve the original DNS configuration to allow rollback.
 - Hosted environments use separate network and DNS infrastructure and require independent connectivity verification.
+
+## Hosted Backend Limitations (13.5)
+
+- Free-tier cold starts, resource limits and external service outages can affect demonstrations; no SLA or production load test is established.
+- Shared-key access does not authenticate individual users or agent identities. Rate limits reset on restart and are not distributed. Middleware rejections are outside gateway audit coverage.
+- Independent Neon TLS checks were performed from the operator's machine; they do not independently inspect the hosted TLS session.
+- Reported MASK decisions do not independently prove the exact outbound provider payload was sanitized.
+- Earlier startup/authentication and monitoring failures recovered; historical exposure and the original monitoring failure cause are not established.
+- Remote smoke passed 12/12, while red-team evaluation remained 22/25 (88%). Three findings remain; no comprehensive security assurance is implied.
+- Use synthetic data only. No actual billing, per-user isolation, production certification or stakeholder access is established.
