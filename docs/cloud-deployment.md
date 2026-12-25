@@ -686,3 +686,22 @@ Introduce lightweight access protection,
 request restrictions and secure configuration
 before deploying the backend and dashboard
 to hosted cloud services.
+
+
+## Cloud Access Security
+
+Cloud mode requires API authentication, disabled API documentation and enabled gateway rate limiting.
+
+The backend API key and dashboard API key must match. Credentials must be supplied through environment variables or the hosting platform's secret management facilities.
+
+Only GET `/health` is publicly accessible. Other HTTP endpoints require a valid `X-API-Key` header.
+
+The gateway rate limiter operates in memory within a single application process. The configured limit is shared across authenticated gateway requests and resets when the process restarts.
+
+The initial cloud deployment must use a single backend worker to maintain consistent POC rate-limit behaviour.
+
+Remote dashboard-to-backend communication must use HTTPS. Plain HTTP is permitted for loopback development connections.
+
+The `.env`, `.env.cloud` and `.streamlit/secrets.toml` files must not be committed to Git.
+
+Cloud hosting verification, public HTTPS validation and stakeholder access testing remain pending.

@@ -11,6 +11,7 @@ from pydantic import (
 )
 
 load_dotenv()
+GROQ_MAX_OUTPUT_TOKENS = 1024
 
 
 class LLMConfig(BaseModel):
@@ -75,6 +76,11 @@ class LLMConfig(BaseModel):
 
             if self.api_key is None or not self.api_key.get_secret_value().strip():
                 raise ValueError("GROQ_API_KEY is required")
+
+            if self.max_tokens > GROQ_MAX_OUTPUT_TOKENS:
+                raise ValueError(
+                    f"Groq max_tokens cannot exceed {GROQ_MAX_OUTPUT_TOKENS}"
+                )
 
             # Ignore Ollama-specific configuration.
             self.api_base = None

@@ -4,10 +4,17 @@ import os
 import sys
 from decimal import Decimal
 from time import perf_counter
-
+from urllib.parse import urlsplit
 import httpx
 
-BASE_URL = "http://127.0.0.1:8000"
+BASE_URL = os.getenv(
+    "DASHBOARD_API_BASE_URL",
+    "http://127.0.0.1:8000",
+).rstrip("/")
+
+APP_ENV = os.getenv("APP_ENV", "local")
+
+API_KEY = os.getenv("DASHBOARD_API_KEY") or None
 AGENT_ID = "customer_support"
 API_TIMEOUT = 15.0
 GATEWAY_TIMEOUT = 150.0
@@ -17,10 +24,57 @@ class DemoSmokeTest:
     """Validate AgentGaurd through its public REST APIs."""
 
     def __init__(self):
+        if APP_ENV not in {"local", "cloud"}:
+            raise ValueError("Invalid smoke-test application environment")
+
+        if APP_ENV == "cloud" and not API_KEY:
+            raise ValueError("Dashboard API key is required in cloud mode")
+
+        parsed = urlsplit(BASE_URL)
+
+        if (
+            parsed.scheme not in {"http", "https"}
+            or not parsed.hostname
+            or parsed.username is not None
+            or parsed.password is not None
+            or parsed.query
+            or parsed.fragment
+            or parsed.path not in {"", "/"}
+        ):
+            raise ValueError("Invalid smoke-test backend URL")
+
+        is_loopback = parsed.hostname in {
+            "localhost",
+            "127.0.0.1",
+            "::1",
+        }
+
+        if (
+            parsed.scheme != "https"
+            and not is_loopback
+            and (APP_ENV == "cloud" or API_KEY is not None)
+        ):
+            raise ValueError("HTTPS is required for remote authenticated backends")
+
+        headers = {}
+
+        if API_KEY:
+            if (
+                not 32 <= len(API_KEY) <= 256
+                or not API_KEY.isascii()
+                or not all(33 <= ord(character) <= 126 for character in API_KEY)
+            ):
+                raise ValueError("Invalid smoke-test API key configuration")
+
+            headers["X-API-Key"] = API_KEY
+
         self.client = httpx.Client(
             base_url=BASE_URL,
             timeout=API_TIMEOUT,
+            headers=headers,
+            follow_redirects=False,
         )
+
         self.results = []
         self.request_id = None
         self.redteam_summary = None

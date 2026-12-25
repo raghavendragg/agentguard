@@ -182,3 +182,46 @@ def test_groq_ignores_ollama_settings(
 
     assert config.api_base is None
     assert config.think is False
+
+
+def test_groq_output_token_ceiling():
+    import pytest
+    from pydantic import ValidationError
+
+    from agentguard.llm.config import LLMConfig
+
+    with pytest.raises(
+        ValidationError,
+        match="Groq max_tokens cannot exceed 1024",
+    ):
+        LLMConfig(
+            provider="groq",
+            model="groq/openai/gpt-oss-20b",
+            api_key="synthetic-test-key",
+            max_tokens=1025,
+        )
+
+
+def test_groq_output_token_boundary():
+    from agentguard.llm.config import LLMConfig
+
+    config = LLMConfig(
+        provider="groq",
+        model="groq/openai/gpt-oss-20b",
+        api_key="synthetic-test-key",
+        max_tokens=1024,
+    )
+
+    assert config.max_tokens == 1024
+
+
+def test_ollama_output_token_configuration_preserved():
+    from agentguard.llm.config import LLMConfig
+
+    config = LLMConfig(
+        provider="ollama",
+        model="ollama_chat/qwen3:1.7b",
+        max_tokens=2048,
+    )
+
+    assert config.max_tokens == 2048

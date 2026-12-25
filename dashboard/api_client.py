@@ -1,6 +1,7 @@
 import httpx
 from config import (
     API_BASE_URL,
+    API_KEY,
     API_TIMEOUT,
     GATEWAY_TIMEOUT,
 )
@@ -15,6 +16,11 @@ class APIClient:
         self.base_url = API_BASE_URL
         self.timeout = API_TIMEOUT
 
+        self._headers = {}
+
+        if API_KEY:
+            self._headers["X-API-Key"] = API_KEY
+
     def _request(
         self,
         method: str,
@@ -23,14 +29,15 @@ class APIClient:
         payload: dict | None = None,
         timeout: float | None = None,
     ):
-
         try:
             response = httpx.request(
                 method=method,
                 url=f"{self.base_url}{endpoint}",
+                headers=self._headers,
                 params=params,
                 json=payload,
                 timeout=(timeout if timeout is not None else self.timeout),
+                follow_redirects=False,
             )
 
         except httpx.TimeoutException:
@@ -38,6 +45,38 @@ class APIClient:
 
         except httpx.RequestError:
             raise APIClientError("Unable to connect to AgentGaurd backend.") from None
+
+        # Application access errors.
+        if response.status_code == 401:
+            raise APIClientError(
+                "Backend authentication failed. Contact the dashboard administrator."
+            )
+
+        if response.status_code == 413:
+            raise APIClientError(
+                "Request exceeds the permitted size. Please reduce the input length."
+            )
+
+        if response.status_code == 429:
+            retry_after = response.headers.get(
+                "Retry-After",
+                "",
+            )
+
+            if (
+                retry_after.isascii()
+                and retry_after.isdigit()
+                and len(retry_after) <= 4
+                and 1 <= int(retry_after) <= 3600
+            ):
+                message = (
+                    "Gateway request limit reached. "
+                    f"Please retry after {retry_after} seconds."
+                )
+            else:
+                message = "Gateway request limit reached. Please try again later."
+
+            raise APIClientError(message)
 
         if not response.is_success:
             message = f"Backend request failed (HTTP {response.status_code})."

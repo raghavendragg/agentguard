@@ -684,3 +684,35 @@ AI Engineering | Machine Learning | Data Science
 ## License
 
 No license has been specified for this release.
+
+
+## API Security and Deployment Modes
+
+AgentGaurd supports local development and cloud-oriented deployment using a common codebase with environment-specific configuration.
+
+| Capability | Local Mode | Cloud Mode |
+|---|---|---|
+| LLM provider | Ollama | Groq |
+| Database | Local PostgreSQL | Neon PostgreSQL |
+| API authentication | Disabled by default | Required |
+| Swagger and ReDoc | Enabled by default | Disabled |
+| Gateway rate limiting | Disabled by default | Required |
+| Cost tracking | Local | Simulated |
+| Configuration file | `.env` | `.env.cloud` |
+
+### Cloud Security Controls
+
+- Shared API key authentication using the `X-API-Key` header.
+- Constant-time API key comparison.
+- Public access restricted to the GET `/health` endpoint.
+- Maximum request body size of 16 KiB by default.
+- Gateway rate limit of five requests per 60-second window by default.
+- Maximum Groq output token configuration of 1,024 tokens.
+- Disabled Swagger, ReDoc and OpenAPI endpoints in cloud mode.
+- Server-side dashboard authentication.
+- Verified TLS connectivity to Neon PostgreSQL.
+- Environment-based credential management.
+
+These controls provide a basic security boundary suitable for a controlled proof-of-concept demonstration. They are not intended to replace enterprise identity management, distributed rate limiting or production security infrastructure.
+
+Cloud hosting and stakeholder access are planned for subsequent deployment milestones.

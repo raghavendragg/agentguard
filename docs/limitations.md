@@ -318,3 +318,67 @@ before basic access controls are implemented.
 
 AgentGaurd remains a controlled proof of concept,
 not a production-grade security boundary.
+
+## Cloud Security Limitations
+
+The current AgentGaurd implementation provides basic access protection for a controlled proof-of-concept deployment.
+
+| Area | Current limitation |
+|---|---|
+| Authentication | Shared API key rather than individual user identity. |
+| Authorization | No user-level RBAC or tenant-specific access controls. |
+| Rate limiting | In-memory, process-local and shared across gateway requests. |
+| Request protection | Body size validation without comprehensive concurrency or slow-request protection. |
+| Provider quotas | Gateway limits do not guarantee compliance with all upstream provider quotas. |
+| Cost protection | Output token ceiling and simulated cost tracking without enforced monetary budgets. |
+| Audit coverage | Middleware-level authentication, body-size and rate-limit rejections are not persisted as gateway audit events. |
+| Audit integrity | No tamper-evident or immutable audit storage. |
+| Data isolation | Local and cloud databases are separated, but cloud stakeholder sessions share the demonstration environment. |
+| Secret management | Environment-based credentials without automated rotation. |
+| Database permissions | Shared migration and runtime database role for the POC. |
+| Network protection | Public HTTPS hosting verification remains pending. |
+
+Only synthetic or non-sensitive demonstration data should be used. Cloud inference requests are processed by a third-party LLM provider.
+
+The current implementation must not be represented as enterprise-ready, production-certified or suitable for processing confidential banking or customer data.
+
+Enterprise security capabilities will be considered after completion of the stakeholder demonstration milestone.
+
+## Troubleshooting: Neon DNS Resolution Failure
+
+### Symptoms
+
+- Cloud backend startup fails during database connectivity verification.
+- Python hostname resolution raises `socket.gaierror`.
+- The default DNS resolver returns `REFUSED` for the Neon hostname.
+- Public DNS resolvers successfully resolve the same hostname.
+
+### Diagnostic procedure
+
+1. Verify general DNS resolution using `nslookup google.com`.
+2. Extract the Neon hostname from the validated database configuration without displaying credentials.
+3. Test the Neon hostname using the default DNS resolver.
+4. Repeat the lookup using Google DNS (`8.8.8.8`) and Cloudflare DNS (`1.1.1.1`).
+5. If permitted by network policy, use a working DNS resolver or test an alternative network.
+6. Flush the operating system DNS cache.
+7. Verify Python hostname resolution and PostgreSQL connectivity.
+8. Confirm the database name, active client-side TLS and `verify-full` certificate verification.
+9. Restart the cloud backend and repeat cloud restoration checks.
+
+### Observed resolution
+
+During Milestone 13.4.8, the default network DNS resolver refused the Neon hostname while Google and Cloudflare DNS resolved it successfully.
+
+Following DNS configuration correction, all five connectivity recovery checks passed.
+
+No application code, database credentials or TLS configuration changes were required.
+
+The exact reason for the original DNS refusal remains unknown.
+
+### Precautions
+
+- Do not hardcode Neon IP addresses.
+- Do not disable TLS or certificate verification.
+- Do not expose the database connection URL or credentials in diagnostic output.
+- Preserve the original DNS configuration to allow rollback.
+- Hosted environments use separate network and DNS infrastructure and require independent connectivity verification.

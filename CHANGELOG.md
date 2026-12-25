@@ -298,3 +298,43 @@ The proposed cloud release is v0.2.0.
 
 ---
 
+### Added
+
+- Environment-aware API security configuration for local and cloud deployment.
+- Shared API key authentication middleware.
+- Request body size validation for declared and streamed request bodies.
+- In-memory sliding-window gateway rate limiter.
+- Groq output token ceiling validation.
+- Server-side dashboard API authentication.
+- Authenticated cloud smoke-test execution.
+- Automated tests for authentication, rate limiting, request protection, dashboard integration and endpoint restrictions.
+
+### Changed
+
+- Introduced an application factory for environment-specific FastAPI configuration.
+- Disabled Swagger, ReDoc and OpenAPI endpoints in cloud mode.
+- Preserved unauthenticated local development workflows.
+- Improved dashboard handling of authentication, request size and rate-limit errors.
+- Updated environment configuration examples.
+
+### Security
+
+- Restricted unauthenticated cloud access to the public health endpoint.
+- Implemented constant-time API key comparison.
+- Prevented automatic redirects in authenticated dashboard API requests.
+- Verified Neon client-side TLS and certificate validation.
+- Verified credential exclusion from tracked and non-ignored project files.
+
+### Verification
+
+- Combined targeted regression suite: 102 tests passed.
+- Live cloud endpoint restrictions: 41/41 checks passed.
+- Cloud security verification: 40/40 checks passed.
+- Authenticated cloud smoke test: 12/12 scenarios passed.
+- Local backward compatibility smoke test: 12/12 scenarios passed.
+- Local dashboard verification: 6/6 modules passed.
+- Cloud restoration verification: 11/11 checks passed.
+- Independent Neon isolation verification: 5/5 checks passed.
+- DNS connectivity recovery: 5/5 checks passed.
+
+Local and cloud environment compatibility was verified without changing the cloud monitoring baseline during backward compatibility testing.
