@@ -33,8 +33,8 @@ AI applications.
 | Usage Limits | Process-local gateway rate limiting in cloud mode; no monetary budget enforcement |
 | Red Teaming | Fixed baseline evaluation dataset |
 | Evaluation History | No persistent red team run history |
-| Dashboard | Intended for trusted access; hosted access controls pending |
-| Deployment | Local mode and hosted Render backend; hosted dashboard pending |
+| Dashboard | Private hosted dashboard; shared demonstration data and backend credential |
+| Deployment | Local mode, hosted Render backend and private Streamlit dashboard |
 | Multi-Tenancy | Not implemented |
 | Availability | No high-availability architecture |
 
@@ -307,7 +307,7 @@ validation and fresh reconciliation.
 
 ### Deployment Restrictions
 
-FastAPI is hosted on Render with basic shared-key access protection. Streamlit hosting and restricted stakeholder access remain pending. Local operation remains supported. Only GET `/health` is public by design; the shared key must remain server-side.
+FastAPI is hosted on Render with basic shared-key access protection. Private Streamlit hosting is verified; stakeholder onboarding remains pending. Local operation remains supported. Only GET `/health` is public by design; the shared key must remain server-side.
 
 AgentGaurd remains a controlled proof of concept,
 not a production-grade security boundary.
@@ -331,7 +331,7 @@ The current AgentGaurd implementation provides basic access protection for a con
 | Database permissions | Shared migration and runtime database role for the POC. |
 | Network protection | Public HTTPS backend verified; no private network or production perimeter assurance. |
 
-Only synthetic or non-sensitive demonstration data should be used. Cloud inference requests are processed by a third-party LLM provider.
+Only synthetic demonstration data should be used. Cloud inference requests are processed by a third-party LLM provider.
 
 The current implementation must not be represented as enterprise-ready, production-certified or suitable for processing confidential banking or customer data.
 
@@ -385,3 +385,15 @@ The exact reason for the original DNS refusal remains unknown.
 - Earlier startup/authentication and monitoring failures recovered; historical exposure and the original monitoring failure cause are not established.
 - Remote smoke passed 12/12, while red-team evaluation remained 22/25 (88%). Three findings remain; no comprehensive security assurance is implied.
 - Use synthetic data only. No actual billing, per-user isolation, production certification or stakeholder access is established.
+
+## Hosted Dashboard Limitations (13.6)
+
+- Streamlit private sharing restricts dashboard access but does not establish individual backend identity, role-based authorization or per-user audit isolation. Authorized users share the demonstration database and gateway quota.
+- The backend API key is held server-side in platform secrets. It is not a per-user credential; automated rotation is not implemented.
+- Standalone security scans and policy evaluations do not create gateway audit events. Middleware-level rejections are also outside gateway audit coverage. Missing audit entries alone do not establish whether an operation was attempted.
+- Hosted independence and all six modules were verified by the operator. These checks do not constitute penetration testing, production load testing or independent security certification.
+- Free-tier cold starts, quotas, restarts and external service availability may interrupt demonstrations. No SLA is established.
+- Local Streamlit startup requires explicit loopback binding after cloud configuration changes; otherwise the server may listen beyond localhost.
+- Initial missing current-run gateway evidence was recovered and reconciled; the original cause remains unconfirmed.
+- Red-team results remain 22/25 passed (88%), three known failures and zero execution errors. Simulated costs are not actual billing.
+- Use synthetic demonstration data only. Stakeholder onboarding and final end-to-end cloud verification remain pending.

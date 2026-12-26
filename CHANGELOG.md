@@ -56,14 +56,14 @@ This project follows Semantic Versioning.
   been observed during development.
 - Only synthetic demonstration data is permitted.
 - Pattern-based security detection remains limited.
-- Hosted dashboard deployment and restricted stakeholder access remain pending.
+- Private hosted dashboard is verified; stakeholder onboarding remains pending.
 
 ### Deployment Status
 
 Local and cloud service integrations have been
 validated with locally hosted FastAPI and Streamlit.
 
-Render FastAPI deployment and basic API access protection are verified. Hosted Streamlit and restricted stakeholder access remain pending.
+Render FastAPI deployment and basic API access protection are verified. Private hosted Streamlit is deployed and verified; stakeholder onboarding remains pending.
 
 The application version remains v0.1.0.
 The proposed cloud release is v0.2.0.
@@ -133,7 +133,47 @@ Local and cloud environment compatibility was verified without changing the clou
 | Consolidated evidence generation | 4/4 |
 | Red-team evaluation | 22/25 (88%); 3 findings, 0 execution errors |
 
-Remote smoke duration: 4.67 seconds. Three red-team findings remain. Simulated pricing is not actual billing. Hosted Streamlit deployment is next; the proposed v0.2.0 release is not yet published.
+Remote smoke duration: 4.67 seconds. Three red-team findings remain. Simulated pricing is not actual billing. At the 13.5 closure, hosted Streamlit deployment was next; the proposed v0.2.0 release is not yet published.
+
+---
+
+### Hosted Dashboard Deployment (13.6)
+
+- Deployed the private Streamlit Community Cloud dashboard from `feature/cloud-deployment`, code commit `72fe906`, using Python 3.12 and pinned dashboard dependencies.
+- Added cloud-aware health timeout and environment label; preserved local operation with explicit loopback binding.
+- Configured server-side shared API key and HTTPS backend access; verified missing-key fail-closed behavior and restricted anonymous access.
+- Verified all six modules, hosted independence, audit persistence and exact simulated cost reconciliation.
+- Recovered missing current-run gateway evidence through controlled protected requests; no application code fix or redeployment was required for recovery. Original cause remains unconfirmed.
+- Added [sanitized Streamlit verification evidence](docs/demo/streamlit-verification.json).
+
+| Verification | Result |
+|---|---:|
+| Backend connectivity | 11/11 |
+| Independent database validation | 6/6 |
+| API/database read-only reconciliation | 5/5 |
+| Hosted dashboard modules | 6/6 |
+| Functional checks | 28/28 |
+| Independent functional reconciliation | 26/26 |
+| Functional evidence validation | 2/2 |
+| Functional closure activities | 9/9 |
+| Evidence readiness | 14/14 |
+| Consolidated evidence validation | 10/10 |
+| Red-team scenarios | 22/25 (88%); 3 known failures, 0 execution errors |
+
+Verified cumulative snapshot on 26 December 2026:
+
+| Metric | Value |
+|---|---:|
+| Gateway requests | 25 |
+| Successful | 13 |
+| Rejected | 12 |
+| Failed | 0 |
+| Total tokens | 2,836 |
+| Exact simulated cost (USD) | 0.0027465 |
+
+These are historical, operator-confirmed POC verification results, not live statistics, actual billing or production security certification.
+
+Documentation and Git closure precede milestone 13.7. Stakeholder onboarding and the proposed v0.2.0 release remain pending.
 
 ---
 
@@ -360,5 +400,3 @@ Cloud deployment is not included in v0.1.0.
 ---
 
 [0.1.0]: https://github.com/raghavendragg/agentguard/releases/tag/v0.1.0
-
-

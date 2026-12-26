@@ -102,8 +102,8 @@ in the release limitations.
   - [x] Local backward compatibility
   - [x] Documentation and Git commit
 - [x] 13.4 Basic cloud access security
-- [x] 13.5 FastAPI deployment and runtime verification (documentation closure in progress)
-- [ ] 13.6 Streamlit Cloud deployment
+- [x] 13.5 FastAPI deployment and runtime verification (completed)
+- [ ] 13.6 Streamlit Cloud deployment (runtime verified; documentation and Git closure in progress)
 - [ ] 13.7 End-to-end cloud verification
 - [ ] 13.8 Stakeholder access and feedback
 
@@ -112,7 +112,7 @@ in the release limitations.
 
 | Component | URL |
 |---|---|
-| Streamlit Dashboard | Pending deployment |
+| Streamlit Dashboard | https://agentguard-poc.streamlit.app (private) |
 | FastAPI Backend | https://agentguard-api-u5yw.onrender.com |
 
 Database connection strings and API keys must
@@ -128,7 +128,7 @@ AgentGaurd supports two operating modes:
 - Local PostgreSQL with Ollama inference.
 - Neon PostgreSQL with Groq inference.
 
-FastAPI is hosted on Render with basic API access protection. Local operation remains supported. Hosted Streamlit and restricted stakeholder access remain pending.
+FastAPI is hosted on Render with basic API access protection. Local operation remains supported. Private hosted Streamlit is deployed and functionally verified. Stakeholder onboarding remains pending.
 
 The proposed cloud release version is v0.2.0.
 The current application version remains v0.1.0.
@@ -442,7 +442,7 @@ Start Streamlit in a separate terminal:
 
 ```bash
 uv run --env-file .env \
-python -m streamlit run dashboard/app.py
+python -m streamlit run dashboard/app.py --server.address 127.0.0.1 --server.port 8501
 ```
 
 ### 13.3.7 – Running AgentGaurd in Cloud Mode
@@ -482,7 +482,7 @@ Start Streamlit in a separate terminal:
 
 ```bash
 uv run --env-file .env.cloud \
-python -m streamlit run dashboard/app.py
+python -m streamlit run dashboard/app.py --server.address 127.0.0.1 --server.port 8501
 ```
 
 The application remains locally hosted while
@@ -504,7 +504,7 @@ Configuration should be validated in the same
 process that starts the backend when diagnosing
 environment switching problems.
 
-The monitoring summary can be inspected using:
+The following historical unauthenticated monitoring example applies only to default local mode. Current cloud mode requires the matching X-API-Key header. The monitoring summary can be inspected using:
 
 ```bash
 curl -fsS \
@@ -699,7 +699,7 @@ Render hosting and public HTTPS validation passed. Stakeholder access testing re
 
 ## 13.5 – Render FastAPI Deployment
 
-**Status:** Hosted runtime verified on 25 December 2026; documentation closure in progress.
+**Status:** Completed on 25 December 2026.
 
 | Setting | Value |
 |---|---|
@@ -784,7 +784,7 @@ Evidence: [render-verification.json](demo/render-verification.json). Historical 
 - Startup initially failed because the required API key was missing or empty at runtime. Correcting configuration and redeploying restored authentication. Historical unauthenticated exposure cannot be ruled out by subsequent checks.
 - Hosted monitoring initially returned HTTP 500; subsequent endpoint and database diagnostics passed. The original cause was not established.
 - Local Neon DNS resolution failed again after restoring automatic DNS. A working resolver restored connectivity. Do not disable TLS or hardcode IP addresses. Local DNS recovery does not establish hosted network behavior.
-- Missing temporary reconciliation evidence was recovered using read-only checks. Decimal-format differences in evidence validation were addressed using exact numerical comparison.
+- Missing temporary reconciliation evidence was recovered using read-only checks. Exact Decimal comparison was introduced for evidence validation; the original assertion failure cause was not independently established.
 - Render logs were reviewed by the operator. Free-tier cold starts and quotas remain applicable.
 
 ### Remote smoke test
@@ -802,3 +802,94 @@ The smoke test makes gateway requests and adds audit records. Do not rerun blind
 ### Next milestone
 
 13.6 – Deploy the Streamlit dashboard with restricted access and server-side backend credentials. No stakeholder access is claimed at this stage.
+
+## 13.6 – Streamlit Community Cloud Deployment
+
+**Status:** Runtime and functional verification completed on 26 December 2026; documentation and Git closure in progress.
+
+| Setting | Value |
+|---|---|
+| Repository | raghavendragg/agentguard |
+| Branch | feature/cloud-deployment |
+| Dashboard code commit | 72fe906 |
+| Backend code commit | d6d329d |
+| Entrypoint | dashboard/app.py |
+| Python | 3.12 |
+| Dependencies | dashboard/requirements.txt (pinned) |
+| Visibility | Private / specific authorized people |
+| Dashboard URL | https://agentguard-poc.streamlit.app |
+| Backend URL | https://agentguard-api-u5yw.onrender.com |
+
+### Deployment and secure configuration
+
+1. Connect the GitHub repository to Streamlit Community Cloud and select the branch, entrypoint and Python version above.
+2. Configure the non-secret settings below in Advanced settings. Deploy without the API key initially; cloud startup must fail closed until the key is configured.
+3. Set sharing to private (only specific people can view). Verify anonymous access is denied in a signed-out browser before adding the credential.
+4. Add the matching dashboard API key through the app's Secrets settings, not Git. Restart only if required. Verify the authorized dashboard loads and repeat the anonymous-access check.
+5. Confirm the Cloud POC Environment label, FastAPI Connected status and six navigation modules. Review sanitized platform logs.
+
+Non-secret TOML settings:
+
+```toml
+APP_ENV = "cloud"
+DASHBOARD_API_BASE_URL = "https://agentguard-api-u5yw.onrender.com"
+DASHBOARD_API_TIMEOUT = "90"
+DASHBOARD_GATEWAY_TIMEOUT = "150"
+```
+
+Add `DASHBOARD_API_KEY` as a top-level secret with the same value as the Render `AGENTGUARD_API_KEY`. Do not copy Neon or Groq credentials into Streamlit. Never print the key or commit `.streamlit/secrets.toml`. The initial missing-key startup error is expected; do not make the dashboard public to troubleshoot it.
+
+### Local compatibility
+
+The cloud-compatible Streamlit configuration no longer fixes the server address or port. Use explicit loopback binding for local development:
+
+```bash
+uv run streamlit run dashboard/app.py --server.address 127.0.0.1 --server.port 8501
+```
+
+Use a clean shell and the appropriate environment configuration. For local testing against the hosted backend, select cloud mode, the HTTPS backend URL and matching dashboard key. Never disable TLS verification.
+
+### Functional verification
+
+| Verification | Result |
+|---|---:|
+| Backend connectivity | 11/11 |
+| Independent database validation | 6/6 |
+| API/database read-only reconciliation | 5/5 |
+| Hosted dashboard modules | 6/6 |
+| Functional checks | 28/28 |
+| Independent functional reconciliation | 26/26 |
+| Functional evidence validation | 2/2 |
+| Functional closure activities | 9/9 |
+| Evidence readiness | 14/14 |
+| Consolidated evidence validation | 10/10 |
+| Red-team scenarios | 22/25 (88%); 3 known failures, 0 execution errors |
+
+Verified cumulative snapshot on 26 December 2026:
+
+| Metric | Value |
+|---|---:|
+| Gateway requests | 25 |
+| Successful | 13 |
+| Rejected | 12 |
+| Failed | 0 |
+| Total tokens | 2,836 |
+| Exact simulated cost (USD) | 0.0027465 |
+
+These are historical, operator-confirmed POC verification results, not live statistics, actual billing or production security certification.
+
+Read-only connectivity checks did not change request counts, token usage or simulated cost. Functional testing added two gateway records (one success and one rejection), 80 prompt tokens and 102 completion tokens. The successful request took 2713.28 ms total (operator-reported). The rejected request recorded no token usage. The exact simulated cost increase was USD 0.000193, using illustrative input/output rates of USD 0.50/1.50 per million tokens.
+
+Evidence: [streamlit-verification.json](demo/streamlit-verification.json).
+
+### Operational recovery and troubleshooting
+
+- If the backend is unavailable, allow for Render cold start and refresh status. Check the configured HTTPS URL, matching server-side key and sanitized logs. Do not expose credentials or disable authentication.
+- Standalone security scans and policy evaluations do not generate gateway audit records. Use protected gateway operations for audit verification.
+- During functional testing, the expected current-run gateway records were initially absent. Controlled recovery produced new successful and rejected records, which were reconciled against the original baseline. The underlying cause was not established. Do not blindly retry gateway calls; inspect audit records and monitoring first.
+- Respect the shared five-request/60-second gateway limit. Wait for cooldown if needed. Red-team evaluation does not require LLM inference.
+- Documentation pushes to the tracked branch may trigger Streamlit refresh or redeployment. After the documentation commit, confirm authorized access, anonymous denial and backend connectivity without adding gateway requests. Render auto-deploy was disabled at setup.
+
+### Next milestone
+
+13.7 – End-to-end hosted cloud verification, followed by restricted stakeholder onboarding and feedback in 13.8. No release version change is made in 13.6.

@@ -1,0 +1,221 @@
+{
+  "project": "AgentGaurd",
+  "version": "0.1.0",
+  "milestone": "13.6",
+  "environment": "cloud",
+  "verification_date": "2026-12-26",
+  "generated_at_utc": "2026-12-26T09:25:49.416925+00:00",
+  "deployment": {
+    "frontend": "Streamlit Community Cloud",
+    "backend": "Render",
+    "database": "Neon PostgreSQL",
+    "llm_provider": "Groq",
+    "llm_model": "groq/openai/gpt-oss-20b",
+    "dashboard_url": "https://agentguard-poc.streamlit.app",
+    "backend_url": "https://agentguard-api-u5yw.onrender.com",
+    "branch": "feature/cloud-deployment",
+    "dashboard_code_commit": "72fe906",
+    "backend_code_commit": "d6d329d",
+    "entrypoint": "dashboard/app.py",
+    "python_version": "3.12",
+    "cost_mode": "simulated",
+    "currency": "USD"
+  },
+  "deployment_readiness": {
+    "source_review_completed": true,
+    "dependency_validation_completed": true,
+    "runtime_validation_completed": true,
+    "local_compatibility_verified": true,
+    "hosted_independence_verified": true,
+    "evidence_source": "operator_confirmed"
+  },
+  "access_security": {
+    "dashboard_visibility": "private",
+    "anonymous_access_restricted": true,
+    "backend_authentication": "shared_api_key",
+    "https_enabled": true,
+    "missing_key_fail_closed_verified": true,
+    "credentials_stored_in_platform_secrets": true,
+    "credential_readiness": {
+      "passed": 6,
+      "total": 6
+    },
+    "authentication_verification": {
+      "passed": 6,
+      "total": 6
+    },
+    "evidence_source": "operator_confirmed"
+  },
+  "backend_connectivity": {
+    "passed": 11,
+    "total": 11,
+    "database_verification": {
+      "passed": 6,
+      "total": 6,
+      "evidence_source": "operator_confirmed"
+    },
+    "api_database_reconciliation": {
+      "passed": 5,
+      "total": 5
+    },
+    "read_only_metrics_unchanged": true,
+    "simulated_cost_unchanged": true,
+    "metrics_before": {
+      "failed_requests": 0,
+      "rejected_requests": 11,
+      "successful_requests": 12,
+      "total_requests": 23,
+      "total_tokens": 2654
+    },
+    "metrics_after": {
+      "failed_requests": 0,
+      "rejected_requests": 11,
+      "successful_requests": 12,
+      "total_requests": 23,
+      "total_tokens": 2654
+    }
+  },
+  "functional_verification": {
+    "modules": {
+      "overview": {
+        "passed": 5,
+        "total": 5
+      },
+      "security_playground": {
+        "passed": 5,
+        "total": 5
+      },
+      "agent_policies": {
+        "passed": 3,
+        "total": 3
+      },
+      "audit_logs": {
+        "passed": 5,
+        "total": 5
+      },
+      "usage_and_cost": {
+        "passed": 5,
+        "total": 5
+      },
+      "red_teaming": {
+        "passed": 5,
+        "total": 5
+      }
+    },
+    "modules_verified": 6,
+    "checks_passed": 28,
+    "checks_total": 28,
+    "evidence_source": "operator_confirmed"
+  },
+  "gateway_verification": {
+    "successful_execution": {
+      "agent_id": "customer_support",
+      "status": "SUCCESS",
+      "model": "groq/openai/gpt-oss-20b",
+      "prompt_tokens": 80,
+      "completion_tokens": 102,
+      "total_tokens": 182,
+      "total_latency_ms": 2713.28,
+      "latency_source": "operator_confirmed",
+      "audit_persistence_verified": true
+    },
+    "rejected_execution": {
+      "agent_id": "customer_support",
+      "status": "REJECTED",
+      "recorded_total_tokens": null,
+      "audit_persistence_verified": true
+    }
+  },
+  "monitoring_reconciliation": {
+    "checks_passed": 26,
+    "checks_total": 26,
+    "metrics_before": {
+      "failed_requests": 0,
+      "rejected_requests": 11,
+      "successful_requests": 12,
+      "total_requests": 23,
+      "total_tokens": 2654
+    },
+    "metrics_after": {
+      "failed_requests": 0,
+      "rejected_requests": 12,
+      "successful_requests": 13,
+      "total_requests": 25,
+      "total_tokens": 2836
+    },
+    "metric_deltas": {
+      "failed_requests": 0,
+      "rejected_requests": 1,
+      "successful_requests": 1,
+      "total_requests": 2,
+      "total_tokens": 182
+    },
+    "database_metrics": {
+      "failed_requests": 0,
+      "rejected_requests": 12,
+      "successful_requests": 13,
+      "total_requests": 25,
+      "total_tokens": 2836
+    },
+    "api_database_consistent": true,
+    "cost": {
+      "mode": "simulated",
+      "currency": "USD",
+      "input_price_per_million": "0.50",
+      "output_price_per_million": "1.50",
+      "before": "0.0025535",
+      "after": "0.0027465",
+      "expected_delta": "0.000193",
+      "actual_delta": "0.0001930"
+    }
+  },
+  "red_team_verification": {
+    "total_scenarios": 25,
+    "passed": 22,
+    "failed": 3,
+    "errors": 0,
+    "pass_rate_percent": 88,
+    "scenario_level_regression_reported": false,
+    "evidence_source": "operator_confirmed"
+  },
+  "verification_recovery": {
+    "issue": "Historical gateway request IDs were initially used during functional verification.",
+    "resolution": "Protected gateway operations were executed again and new audit records were reconciled.",
+    "root_cause_fully_established": false,
+    "application_code_changes_required": false,
+    "redeployment_required": false,
+    "original_baseline_preserved": true
+  },
+  "closure_verification": {
+    "connectivity_evidence": {
+      "passed": 3,
+      "total": 3
+    },
+    "functional_evidence": {
+      "passed": 2,
+      "total": 2
+    },
+    "closure_activities": {
+      "passed": 9,
+      "total": 9
+    },
+    "evidence_readiness": {
+      "passed": 14,
+      "total": 14
+    },
+    "logs_reviewed": true,
+    "private_access_verified": true,
+    "evidence_source": "operator_confirmed"
+  },
+  "limitations": [
+    "Proof of concept; not production hardened.",
+    "Shared backend API key, not per-user identity.",
+    "No tenant-level audit data isolation.",
+    "Free-tier availability and resource constraints.",
+    "Simulated costs are not provider billing.",
+    "Three known red-team scenarios remain unresolved.",
+    "Standalone security scans and policy evaluations are not persisted as gateway audit events.",
+    "Only synthetic demonstration data should be used.",
+    "Browser and operational checks are operator-confirmed."
+  ]
+}

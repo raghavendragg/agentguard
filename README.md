@@ -33,7 +33,7 @@ with cloud PostgreSQL and cloud LLM integration
 while preserving local operating capabilities.
 
 The FastAPI backend is deployed on Render and verified.
-Hosted Streamlit and restricted stakeholder access remain pending.
+The private Streamlit dashboard is deployed and functionally verified. Full end-to-end cloud verification and stakeholder onboarding remain pending.
 
 
 ## Problem Statement
@@ -133,13 +133,13 @@ cloud operating modes using a shared codebase.
 
 | Component | Local Mode | Cloud Mode |
 |---|---|---|
-| Configuration | .env | .env.cloud |
+| Configuration | .env | .env.cloud locally; platform secrets when hosted |
 | LLM provider | Ollama | Groq |
 | Demonstration model | Qwen3 1.7B | GPT OSS 20B |
 | Database | Local PostgreSQL | Neon PostgreSQL |
 | LLM abstraction | LiteLLM | LiteLLM |
 | Cost tracking | Local | Simulated |
-| Application hosting | Local | Render backend; dashboard local or pending hosted deployment |
+| Application hosting | Local | Render backend; private Streamlit Community Cloud dashboard |
 
 Local and cloud database isolation has been
 verified through controlled gateway testing
@@ -247,6 +247,8 @@ The Streamlit dashboard provides six modules.
 - Security findings and execution errors
 - JSON evaluation report export
 
+Standalone security scans and policy evaluations do not create gateway audit records. Protected gateway requests are the focus of audit and usage monitoring.
+
 ## Technology Stack
 
 | Layer | Technology |
@@ -289,6 +291,7 @@ agentguard/
 │   ├── app.py
 │   ├── api_client.py
 │   ├── config.py
+│   ├── requirements.txt
 │   └── views/
 │       ├── overview.py
 │       ├── security_playground.py
@@ -405,7 +408,7 @@ http://127.0.0.1:8000/docs
 Open another terminal from the project root.
 
 ```bash
-uv run streamlit run dashboard/app.py
+uv run streamlit run dashboard/app.py --server.address 127.0.0.1 --server.port 8501
 ```
 
 Governance dashboard:
@@ -436,7 +439,7 @@ Start the dashboard:
 
 ```bash
 uv run --env-file .env.cloud \
-python -m streamlit run dashboard/app.py
+python -m streamlit run dashboard/app.py --server.address 127.0.0.1 --server.port 8501
 ```
 
 Cloud mode requires shared API-key authentication. For the hosted backend, see the cloud deployment guide. The local cloud-mode dashboard must use the matching dashboard API key.
@@ -630,6 +633,7 @@ known limitations for additional details.
 - [Changelog](CHANGELOG.md)
 - [Cloud Deployment Guide](docs/cloud-deployment.md)
 - [Render Verification Evidence](docs/demo/render-verification.json)
+- [Streamlit Verification Evidence](docs/demo/streamlit-verification.json)
 
 ## Future Roadmap
 
@@ -658,7 +662,8 @@ known limitations for additional details.
 | Cloud-local database isolation | Verified |
 | Cloud access protection | Implemented and verified |
 | Hosted FastAPI deployment | Deployed and verified |
-| Hosted Streamlit deployment | Pending |
+| Hosted Streamlit deployment | Deployed and functionally verified |
+| Full hosted end-to-end verification | Pending (13.7) |
 | Stakeholder access | Pending |
 
 The development branch supports both local and
@@ -668,7 +673,9 @@ Hosted backend: https://agentguard-api-u5yw.onrender.com
 
 Only GET `/health` is public; other endpoints require authentication.
 
-Next milestone: Streamlit Community Cloud deployment (13.6), after documentation closure.
+Hosted dashboard: https://agentguard-poc.streamlit.app (private; authorized accounts only).
+
+Next milestone: 13.7 – End-to-end cloud verification, after 13.6 documentation and Git closure.
 
 
 ## Author
@@ -694,7 +701,7 @@ AgentGaurd supports local development and cloud-oriented deployment using a comm
 | Swagger and ReDoc | Enabled by default | Disabled |
 | Gateway rate limiting | Disabled by default | Required |
 | Cost tracking | Local | Simulated |
-| Configuration file | `.env` | `.env.cloud` |
+| Configuration | `.env` | `.env.cloud` locally; platform secrets when hosted |
 
 ### Cloud Security Controls
 
@@ -711,7 +718,7 @@ AgentGaurd supports local development and cloud-oriented deployment using a comm
 
 These controls provide a basic security boundary suitable for a controlled proof-of-concept demonstration. They are not intended to replace enterprise identity management, distributed rate limiting or production security infrastructure.
 
-Render backend hosting is verified; hosted dashboard and stakeholder access remain pending.
+Render backend and private hosted dashboard are verified; stakeholder onboarding remains pending.
 
 ## Hosted Backend Verification
 
@@ -730,3 +737,36 @@ Render backend hosting is verified; hosted dashboard and stakeholder access rema
 | Red-team evaluation | 22/25 (88%); 3 findings, 0 execution errors |
 
 See [consolidated evidence](docs/demo/render-verification.json). Results are operator-reported POC checks, not production certification.
+
+## Hosted Dashboard Verification (13.6)
+
+Dashboard code commit: `72fe906`; backend code commit: `d6d329d`. Hosted operation was verified with local application services stopped.
+
+| Verification | Result |
+|---|---:|
+| Backend connectivity | 11/11 |
+| Independent database validation | 6/6 |
+| API/database read-only reconciliation | 5/5 |
+| Hosted dashboard modules | 6/6 |
+| Functional checks | 28/28 |
+| Independent functional reconciliation | 26/26 |
+| Functional evidence validation | 2/2 |
+| Functional closure activities | 9/9 |
+| Evidence readiness | 14/14 |
+| Consolidated evidence validation | 10/10 |
+| Red-team scenarios | 22/25 (88%); 3 known failures, 0 execution errors |
+
+Verified cumulative snapshot on 26 December 2026:
+
+| Metric | Value |
+|---|---:|
+| Gateway requests | 25 |
+| Successful | 13 |
+| Rejected | 12 |
+| Failed | 0 |
+| Total tokens | 2,836 |
+| Exact simulated cost (USD) | 0.0027465 |
+
+These are historical, operator-confirmed POC verification results, not live statistics, actual billing or production security certification.
+
+See [Streamlit verification evidence](docs/demo/streamlit-verification.json).
