@@ -1,4 +1,3 @@
-
 # AgentGaurd – End-to-End Demonstration Guide
 
 > AI Agent Security & Governance Platform
@@ -13,7 +12,7 @@
 | Version | v0.1.0 |
 | Release Type | Proof of Concept |
 | Duration | 15 minutes |
-| Deployment | Local |
+| Deployment | Local (original walkthrough); hosted alternative below |
 | LLM | Qwen3 1.7B via Ollama |
 | Backend | FastAPI |
 | Dashboard | Streamlit |
@@ -873,3 +872,35 @@ AgentGaurd v0.1.0
 AI Agent Security & Governance Platform
 
 Author: Raghavendra G G
+
+## Hosted End-to-End POC Acceptance (13.7)
+
+Hosted end-to-end POC acceptance was confirmed by the operator on 26 December 2026. Prior backend and dashboard verification evidence is reused; additional scenario execution, post-scenario reconciliation and resilience testing were waived to accelerate closure. The supplied 13.7.2 baseline records 12/12 checks passed, with API/database agreement. The broader 25/25 baseline result was reported previously but is not fully represented in the supplied JSON. No new independent acceptance-test pass count is claimed.
+
+| Baseline metric | Value |
+|---|---:|
+| Total requests | 27 |
+| Successful | 14 |
+| Rejected | 13 |
+| Failed | 0 |
+| Total tokens | 3048 |
+| Exact simulated cost (USD) | 0.0029725 |
+
+This is a historical pre-scenario snapshot, not a final live count or provider bill. Compared with the 13.6 snapshot, requests increased by two and tokens by 212; attribution to specific scenarios is not established. Three known red-team failures remain (22/25 passed, 88%, zero errors in the prior run). No application code or infrastructure changes are required for this documentation closure. Stakeholder onboarding, publication and release decisions remain pending in 13.8.
+
+Evidence: `docs/demo/hosted-e2e-verification.json`.
+
+### Hosted stakeholder walkthrough (10–15 minutes)
+
+Use the private dashboard at https://agentguard-poc.streamlit.app with an authorized account. Do not share the backend API key. Use synthetic data only; inference is sent to Groq. Allow time for free-tier cold starts.
+
+| Time | Module | Demonstration |
+|---|---|---|
+| 2 min | Overview | Confirm backend connected and cloud environment; explain historical metrics. |
+| 4 min | Security Playground | Scan a normal prompt, a prompt injection and demo@example.com; optionally execute one normal protected gateway request and one blocked injection. |
+| 2 min | Agent Policies | Compare customer_support/customer_lookup/read with customer_support/transaction_lookup/read; explain simulation only. |
+| 2 min | Audit Logs | Find gateway records by request ID; standalone scans and policy evaluations do not create gateway audit records. |
+| 2 min | Usage & Cost | Explain token counts and simulated USD costs, not actual billing. |
+| 2 min | Red Teaming | Explain the historical 22/25 result and three unresolved scenarios; rerun only if needed. |
+
+Keep protected gateway requests within the shared five-per-minute limit. If the backend is waking, wait and refresh status; do not repeatedly submit inference requests. Shared credentials do not provide per-user audit isolation. Do not invite stakeholders until access is approved in 13.8. The original local walkthrough remains available above.

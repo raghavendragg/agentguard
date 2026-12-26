@@ -103,8 +103,8 @@ in the release limitations.
   - [x] Documentation and Git commit
 - [x] 13.4 Basic cloud access security
 - [x] 13.5 FastAPI deployment and runtime verification (completed)
-- [ ] 13.6 Streamlit Cloud deployment (runtime verified; documentation and Git closure in progress)
-- [ ] 13.7 End-to-end cloud verification
+- [x] 13.6 Streamlit Cloud deployment
+- [ ] 13.7 End-to-end cloud POC acceptance (operator accepted; documentation publication pending)
 - [ ] 13.8 Stakeholder access and feedback
 
 
@@ -805,7 +805,7 @@ The smoke test makes gateway requests and adds audit records. Do not rerun blind
 
 ## 13.6 – Streamlit Community Cloud Deployment
 
-**Status:** Runtime and functional verification completed on 26 December 2026; documentation and Git closure in progress.
+**Status:** Completed on 26 December 2026.
 
 | Setting | Value |
 |---|---|
@@ -893,3 +893,20 @@ Evidence: [streamlit-verification.json](demo/streamlit-verification.json).
 ### Next milestone
 
 13.7 – End-to-end hosted cloud verification, followed by restricted stakeholder onboarding and feedback in 13.8. No release version change is made in 13.6.
+
+## Hosted End-to-End POC Acceptance (13.7)
+
+Hosted end-to-end POC acceptance was confirmed by the operator on 26 December 2026. Prior backend and dashboard verification evidence is reused; additional scenario execution, post-scenario reconciliation and resilience testing were waived to accelerate closure. The supplied 13.7.2 baseline records 12/12 checks passed, with API/database agreement. The broader 25/25 baseline result was reported previously but is not fully represented in the supplied JSON. No new independent acceptance-test pass count is claimed.
+
+| Baseline metric | Value |
+|---|---:|
+| Total requests | 27 |
+| Successful | 14 |
+| Rejected | 13 |
+| Failed | 0 |
+| Total tokens | 3048 |
+| Exact simulated cost (USD) | 0.0029725 |
+
+This is a historical pre-scenario snapshot, not a final live count or provider bill. Compared with the 13.6 snapshot, requests increased by two and tokens by 212; attribution to specific scenarios is not established. Three known red-team failures remain (22/25 passed, 88%, zero errors in the prior run). No application code or infrastructure changes are required for this documentation closure. Stakeholder onboarding, publication and release decisions remain pending in 13.8.
+
+Evidence: `docs/demo/hosted-e2e-verification.json`.

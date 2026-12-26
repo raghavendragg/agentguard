@@ -1,0 +1,102 @@
+{
+  "project": "AgentGaurd",
+  "version": "0.1.0",
+  "milestone": "13.7",
+  "verification_date": "2026-12-26",
+  "status": "operator_accepted_documentation_publication_pending",
+  "baseline": {
+    "project": "AgentGaurd",
+    "milestone": "13.7.2",
+    "environment": "cloud",
+    "captured_at_utc": "2026-12-26T09:43:24.699260+00:00",
+    "repository_commit": "518d82a37dc00b843602600c2aacd02aeebf457f",
+    "dashboard_verification_commit": "72fe906",
+    "backend_deployment_commit": "d6d329d",
+    "backend_url": "https://agentguard-api-u5yw.onrender.com",
+    "llm_model": "groq/openai/gpt-oss-20b",
+    "metrics": {
+      "failed_requests": 0,
+      "rejected_requests": 13,
+      "successful_requests": 14,
+      "total_requests": 27,
+      "total_tokens": 3048
+    },
+    "database_metrics": {
+      "failed_requests": 0,
+      "rejected_requests": 13,
+      "successful_requests": 14,
+      "total_requests": 27,
+      "total_tokens": 3048
+    },
+    "cost": {
+      "mode": "simulated",
+      "currency": "USD",
+      "prompt_tokens": 818,
+      "completion_tokens": 1709,
+      "input_price_per_million": "0.50",
+      "output_price_per_million": "1.50",
+      "total_cost": "0.0029725"
+    },
+    "historical_baseline_unchanged": false,
+    "checks": {
+      "Cloud configuration selected": true,
+      "API key configuration consistent": true,
+      "Neon database and TLS configuration": true,
+      "Hosted backend healthy": true,
+      "Authenticated monitoring API available": true,
+      "Independent Neon connection available": true,
+      "API and database match: failed_requests": true,
+      "API and database match: rejected_requests": true,
+      "API and database match: successful_requests": true,
+      "API and database match: total_requests": true,
+      "API and database match: total_tokens": true,
+      "Exact simulated cost reconciled": true
+    },
+    "checks_passed": 12,
+    "checks_total": 12
+  },
+  "prior_evidence": {
+    "backend": "docs/demo/render-verification.json",
+    "dashboard": "docs/demo/streamlit-verification.json",
+    "dashboard_functional": {
+      "passed": 28,
+      "total": 28
+    },
+    "independent_reconciliation": {
+      "passed": 26,
+      "total": 26
+    },
+    "red_team": {
+      "passed": 22,
+      "total": 25,
+      "failed": 3,
+      "errors": 0
+    }
+  },
+  "operator_acceptance": {
+    "confirmed": true,
+    "additional_testing_waived": true,
+    "fresh_scenario_evidence_supplied": false,
+    "post_scenario_reconciliation_supplied": false,
+    "fresh_resilience_evidence_supplied": false
+  },
+  "reported_broader_baseline": {
+    "passed": 25,
+    "total": 25,
+    "fully_supported_by_supplied_json": false
+  },
+  "limitations": [
+    "Proof of concept; not production hardened.",
+    "Shared backend API key, not per-user identity.",
+    "No tenant-level audit data isolation.",
+    "Free-tier availability and resource constraints.",
+    "Simulated costs are not provider billing.",
+    "Three known red-team scenarios remain unresolved.",
+    "Standalone security scans and policy evaluations are not persisted as gateway audit events.",
+    "Only synthetic demonstration data should be used.",
+    "Browser and operational checks are operator-confirmed.",
+    "Baseline is not a post-scenario snapshot.",
+    "No new independent acceptance pass count claimed.",
+    "Stakeholder onboarding pending."
+  ]
+}
