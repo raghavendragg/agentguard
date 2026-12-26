@@ -1,0 +1,7 @@
+# AgentGaurd Streamlit Cloud dependencies
+# Generated from the tested uv environment
+
+streamlit==1.68.0
+httpx==0.29.0
+pandas==3.1.2
+python-dotenv==1.2.4

@@ -4,6 +4,7 @@ from config import (
     API_BASE_URL,
     API_TIMEOUT,
     APP_DESCRIPTION,
+    APP_ENV,
     APP_NAME,
     APP_VERSION,
 )
@@ -44,10 +45,16 @@ PAGE_DESCRIPTIONS = {
 
 @st.cache_data(ttl=10, show_spinner=False)
 def check_backend_health() -> bool:
+    health_timeout = (
+        API_TIMEOUT
+        if APP_ENV == "cloud"
+        else min(API_TIMEOUT, 5.0)
+    )
+
     try:
         response = httpx.get(
             f"{API_BASE_URL}/health",
-            timeout=min(API_TIMEOUT, 5.0),
+            timeout=health_timeout,
         )
 
         return response.status_code == 200
@@ -94,7 +101,11 @@ def render_sidebar():
 
         st.divider()
 
-        st.caption("Local POC Environment")
+        st.caption(
+            "Cloud POC Environment"
+            if APP_ENV == "cloud"
+            else "Local POC Environment"
+        )
         st.caption("AI Security • Governance • Observability")
 
     return selected_page
